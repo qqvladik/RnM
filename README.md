@@ -4,6 +4,8 @@
 
 A modern Android application for exploring the Rick and Morty universe, built with Jetpack Compose and cutting-edge Android technologies. API https://rickandmortyapi.com/
 
+(The emulators in the GIFs below have their internet connection intentionally throttled to make the loading visible.)
+
 <img src="assets/images/rnm_demo_gif.gif" height="800">	<img src="assets/images/rnm_demo2_gif.gif" height="800">
 <img src="assets/images/characters_list_offline_dark.PNG" height="800"> <img src="assets/images/charaters_list_filter_dialog.PNG" height="800">
 
