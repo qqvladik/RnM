@@ -22,6 +22,7 @@ A modern Android application for exploring the Rick and Morty universe, built wi
 🎨 UI/UX Highlights
 - Dark/Light theme support
 - Design System (custom, based on: https://www.figma.com/community/file/1225458908057208058)
+- Multi-preview for every composable (light/dark mode and portrait/landscape)
 - Full edge-to-edge support
 - Beautiful shared element transitions between screens
 - Collapsible app bars with custom scroll behaviors
