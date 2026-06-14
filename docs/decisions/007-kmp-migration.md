@@ -1,0 +1,133 @@
+# 007 — Kotlin Multiplatform + Compose Multiplatform migration (dual-stack)
+
+**Status:** Proposed
+
+## Context
+
+The app is Android-only: Compose UI, Dagger 2 DI, Retrofit/OkHttp/Gson networking, Room
+(Android builder), and Android resources. We want to reach **Compose Multiplatform on
+Android + iOS + Desktop** without a big-bang rewrite and **without deleting the working
+Android stack** while the new one is proven.
+
+The codebase is already well-shaped for this: `api/model` is pure Kotlin, the `api/base/feature`
+split (see [002](002-module-architecture.md)) maps onto KMP source sets, the MVI layer
+(see [003](003-mvi.md)) uses atomicfu + `androidx.lifecycle.ViewModel` (now multiplatform),
+Paging is built on `paging-common` (see [004](004-offline-paging.md)), Navigation uses type-safe
+`@Serializable` routes (see [005](005-navigation.md)), and the UI is Compose-only
+(see [006](006-ui-design-system.md)). The blockers are framework-bound: **Dagger, Retrofit,
+the Room Android builder, and `res/` resources have no iOS support.**
+
+## Decision
+
+Migrate incrementally to KMP/CMP using a **dual-stack** layout selected at configuration time.
+
+### 1. Target platforms
+
+`androidTarget`, `iosX64` / `iosArm64` / `iosSimulatorArm64`, and `jvm("desktop")`.
+Web (wasm) is **out of scope** (it would force `expect/actual` around `Dispatchers.IO`,
+SQLite/Room, and the OkHttp engine).
+
+> iOS can only be **built on macOS/CI** — development happens on Windows, so the iOS target
+> compiles in CI (`macos-latest`) only.
+
+### 2. Two stacks, one switch: `-Pstack`
+
+A Gradle property selects which implementations are wired into the app:
+
+| | `-Pstack=legacy` (default, transitional) | `-Pstack=kmp` |
+|---|---|---|
+| Targets | Android only | Android + iOS + Desktop |
+| DI | Dagger 2 (`di_dagger`) | kotlin-inject + anvil (`di_kotlininject`) |
+| HTTP | Retrofit + OkHttp + Gson (`remote_retrofit`) | Ktorfit + Ktor + kotlinx.serialization (`remote_ktorfit`) |
+| DB | Room-KMP (Android driver path) | Room-KMP (`BundledSQLiteDriver`) |
+| Resources | Compose Multiplatform resources | Compose Multiplatform resources |
+
+The legacy stack stays buildable and CI-tested for the whole migration; we flip the default to
+`kmp` only when iOS/Desktop are green. Dagger and Retrofit are JVM/Android-only, so
+`stack=legacy` is intentionally Android-only — there is no "Dagger on iOS" to keep working.
+
+### 3. DI-agnostic impls + relocated wiring
+
+Implementation classes (repositories, use cases, mappers, paging sources, **ViewModels**,
+`*EntryImpl`s) lose all framework DI annotations (`@Inject`, `@Module`, `@AssistedInject`,
+`javax.inject.*`) and expose **plain constructors**. They live in shared `commonMain`.
+
+The DI graph itself — every `@Component`/`@Module`/multibinding/assisted-factory — **moves into
+the two wiring modules** `di_dagger` (legacy, androidMain-only) and `di_kotlininject` (KMP).
+These are the *only* modules that know a DI framework exists. Each depends on all impl + api +
+feature modules and on its stack's HTTP module, and builds the full graph:
+
+- the layer chain currently in `AppComponent.init()` (Android deps → network → storage → data →
+  domain → app);
+- the `FeatureEntries` multibinding map (binding each `*EntryImpl`);
+- the ViewModel map / assisted factories consumed by `ViewModelFactory`.
+
+This **centralises** wiring that ADR [005](005-navigation.md) deliberately decentralised
+(each feature spun up its own `@FeatureScope` component). That trade is accepted **for the
+coexistence period**: it is the only way to support two DI frameworks without duplicating every
+feature's component. Once `stack=legacy` is retired, kotlin-inject-anvil's
+`@ContributesBinding`/`@ContributesTo` can push wiring back into the feature modules and restore
+the decentralised shape.
+
+### 4. Platform seams (`expect`/`actual`)
+
+`AndroidDependenciesProvider.provideContext(): Context` is removed from common code. A
+platform-neutral `PlatformProvider` exposes only what shared code actually needs after migration
+(database file path, HTTP engine). `Context` is confined to `androidMain` inside `di_dagger` and
+the Android Room driver. Other seams: `android.util.Log` (→ Kermit/Napier), the
+`java.net.Socket` connectivity check in `core` (→ per-platform), splash/edge-to-edge and deep-link
+`Intent`/`Uri` handling (→ each app entry point), and secrets/base-URL (`secrets-gradle-plugin` →
+BuildKonfig).
+
+### 5. Resources
+
+`design_system` (Inter font, ~35 `ic_*` vector XMLs) and shared strings move to
+`commonMain/composeResources/`. CMP renders Android vector XML directly, so drawables move
+without re-authoring. `RnmIcons`/`RnmIconsRes` change from `Int` ids to `DrawableResource`.
+Launcher icons, `themes.xml`, splash stay per-platform.
+
+## Why (over alternatives)
+
+- **Dual-stack over branch-or-replace:** keeps a shippable Android app at every commit and lets us
+  A/B Retrofit↔Ktorfit and Dagger↔kotlin-inject on the same tree, which is the stated goal.
+- **kotlin-inject + anvil over Koin/Metro:** it is the only KMP option that preserves all four
+  Dagger features this codebase actually uses — scopes, multibindings (`FeatureEntries`, the VM
+  map), assisted injection (ViewModels, paging factories), and compile-time graph validation.
+  Koin would drop compile-time safety and turn the multibinding registry into manual DSL; Metro is
+  promising but the least battle-tested.
+- **Ktorfit over plain Ktor:** `RnmApi`'s annotated-interface shape (`@GET/@Query/@Path`) survives
+  almost verbatim, minimising churn in the parallel remote module.
+- **Config-time `-Pstack` over flavors/runtime flags:** flavors don't generalise to the iOS/Desktop
+  entry points, and a runtime flag is impossible because the legacy stack can't link on iOS.
+- **Migrate Room rather than duplicate it:** Room 2.7 is already KMP-capable and runs on Android
+  identically, so a second Android-only Room module would be pure duplication. Only the
+  genuinely-incompatible concerns (HTTP, DI) get parallel modules.
+
+## Consequences / notes
+
+- The `app` module becomes a shared `composeApp` (root `@Composable App()`) plus thin per-platform
+  launchers (Android `MainActivity`, iOS `MainViewController`, Desktop `main`), and an `iosApp`
+  Xcode project.
+- Every existing convention plugin is Android-bound and is **supplemented** (not replaced) by KMP
+  conventions so legacy modules keep compiling. See the companion docs:
+  - `docs/kmp/per-module-checklist.md` — per-module source-set & seam checklist.
+  - `docs/kmp/convention-plugins.md` — draft KMP convention plugins, catalog and `settings.gradle.kts` changes.
+- **No tests exist today** (`src/test`/`src/androidTest` are empty). Characterization tests around
+  `domain`/`data`/`core` paging are a **prerequisite**, not a follow-up — they are the only
+  regression net for a refactor this wide.
+- Interactions with existing tech debt: this resolves [TECH-DEBT #5](../TECH-DEBT.md) (drops the
+  pinned pre-release Navigation by moving to CMP Navigation). It does **not** fix #2
+  (`Flow<PagingData>` `@Unstable` state) or #3 (`RemoteMediator` pinned to page 1) — those travel
+  unchanged — and #6 (lazy-grid animation glitches) may behave differently on iOS and needs
+  re-QA. #1 (release minify off) and #4 (catalog-in-plugin hack) are unaffected.
+- The `removal of Dagger annotations from impls` (flagged for later discussion) is **decided here**
+  as the DI-agnostic-impls direction (§3); revisit only the relocation granularity (centralised
+  `di_*` modules now vs. anvil-decentralised later).
+
+## Open questions
+
+- CMP parity for `material3-adaptive` + `navigation-suite-scaffold` (used by
+  `RnmNavigationSuiteScaffold`) on iOS — verify early; may need a custom scaffold on iOS.
+- Whether Desktop ships as a product or stays a CI smoke target only.
+- ViewModel-factory ownership after centralisation (one root `ViewModelFactory` vs. per-feature) —
+  see checklist `core_ui` row.
