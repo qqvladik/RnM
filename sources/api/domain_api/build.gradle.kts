@@ -1,8 +1,12 @@
 plugins {
-    id("scripts.android-module-convention")
+    id("scripts.kmp-module-convention")
 }
-dependencies {
-    implementation(libs.androidx.paging.runtime)
 
-    api(project(":model"))
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":model"))
+            implementation(libs.androidx.paging.common)
+        }
+    }
 }
