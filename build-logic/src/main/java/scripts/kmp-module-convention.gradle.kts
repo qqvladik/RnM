@@ -1,6 +1,7 @@
 package scripts
 
 import com.android.build.gradle.LibraryExtension
+import extensions.libs
 import org.gradle.api.JavaVersion
 import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
@@ -18,6 +19,12 @@ configure<KotlinMultiplatformExtension> {
     iosX64()
     iosArm64()
     iosSimulatorArm64()
+
+    sourceSets.apply {
+        commonMain.dependencies {
+            implementation(libs.kotlinx.coroutines.core)
+        }
+    }
 }
 
 configure<LibraryExtension> {
