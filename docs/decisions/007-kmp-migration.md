@@ -112,6 +112,11 @@ Launcher icons, `themes.xml`, splash stay per-platform.
   conventions so legacy modules keep compiling. See the companion docs:
   - `docs/kmp/per-module-checklist.md` — per-module source-set & seam checklist.
   - `docs/kmp/convention-plugins.md` — draft KMP convention plugins, catalog and `settings.gradle.kts` changes.
+  - `spike/` — isolated, **compiling** end-to-end proof of the new stack (KMP + Compose Multiplatform
+    + Ktor + kotlinx.serialization + kotlin-inject cross-module DI + multiplatform `ViewModel`) for the
+    `characters_list` vertical on Desktop. See `spike/README.md` for the four concrete findings (notably:
+    Ktorfit needs KSP2 on Kotlin 2.1.10 → the spike uses plain Ktor; kotlin-inject child components
+    can't repeat the parent scope).
 - **No tests exist today** (`src/test`/`src/androidTest` are empty). Characterization tests around
   `domain`/`data`/`core` paging are a **prerequisite**, not a follow-up — they are the only
   regression net for a refactor this wide.

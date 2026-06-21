@@ -24,6 +24,10 @@ composeMultiplatform = "1.7.3"      # org.jetbrains.compose
 kotlinInject = "0.7.2"
 kotlinInjectAnvil = "0.1.2"
 ktor = "3.0.3"
+# Ktorfit caveat (proven in spike/): ktorfit-ksp used <ktorfit>-<ksp> coords up to 2.3.0 (max
+# -1.0.30); 2.4.0+ is plain semver but needs KSP2 (>= 2.0.2). Kotlin 2.1.10 ships KSP 1.0.31, so
+# Ktorfit needs `ksp.useKSP2=true`. If you don't want KSP2, use plain Ktor in remote_ktorfit (the
+# spike does — RnmApi stays a hand-written interface + impl).
 ktorfit = "2.2.0"
 sqlite = "2.5.0"                    # androidx.sqlite (bundled driver) — align with Room 2.7.x
 buildkonfig = "0.15.2"

@@ -55,7 +55,7 @@ Mechanical move for every `shared` module: `src/main/java/**` → `src/commonMai
 | Module | Kind | Work | Gotchas |
 |---|---|---|---|
 | `remote_retrofit` | legacy | **Leave as-is.** Stays `com.android.library` + `scripts.dagger-convention`, included only when `stack=legacy`. Implements `remote_api`. | Don't migrate; it's the control arm of the A/B. Chucker stays here (Android-only). |
-| `remote_ktorfit` | new | New KMP module implementing `remote_api`. `RnmApi` annotated interface ports near-verbatim to Ktorfit (`@GET/@Query/@Path`). `commonMain`: `HttpClient` + `ContentNegotiation(json)` + `Logging`. **Engines per source set:** `a` OkHttp, `i` Darwin, `d` OkHttp/CIO. Base URL via BuildKonfig. | Drop `ScalarsConverterFactory` (already `//TODO remove`). The `IdFromUrlExt`/`InfoResponseMapperExt` mappers are pure → copy/move to `commonMain`. |
+| `remote_ktorfit` | new | New KMP module implementing `remote_api`. `commonMain`: `HttpClient` + `ContentNegotiation(json)` + `Logging`. **Engines per source set:** `a` OkHttp, `i` Darwin, `d` OkHttp/CIO. Base URL via BuildKonfig. | **Ktorfit vs plain Ktor:** Ktorfit keeps the `@GET/@Query` interface style but on Kotlin 2.1.10 needs KSP2 (spike finding). The spike proved **plain Ktor** works with no KSP at all — `RnmApi` stays a hand-written interface + a Ktor impl, only the call site differs from Retrofit. Drop `ScalarsConverterFactory` (already `//TODO remove`). `IdFromUrlExt`/`InfoResponseMapperExt` are pure → move to `commonMain`. `HttpClient { }` needs no expect/actual (engine resolved per classpath). |
 
 ### DI — parallel wiring modules (the only modules that import a DI framework)
 
