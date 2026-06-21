@@ -1,3 +1,3 @@
 plugins {
-    id("scripts.android-module-convention")
+    id("scripts.kmp-module-convention")
 }
