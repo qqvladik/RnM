@@ -10,4 +10,5 @@ plugins {
     alias(libs.plugins.room) apply false
     alias(libs.plugins.secrets) apply false
     alias(libs.plugins.atomicfu) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
 }
