@@ -16,9 +16,12 @@ dependencyResolutionManagement {
 rootProject.name = "RnM"
 include(":app")
 
+val stack = providers.gradleProperty("stack").orNull?.lowercase() ?: "legacy"
+val skipModules = if (stack == "kmp") setOf("remote_retrofit") else setOf("remote_ktorfit")
+
 file("${rootProject.projectDir}/sources").listFiles()?.filter { it.isDirectory }
     ?.forEach { source ->
-        source.listFiles()?.filter { it.isModule() }?.forEach { module ->
+        source.listFiles()?.filter { it.isModule() && it.name !in skipModules }?.forEach { module ->
             include(":${module.name}")
             project(":${module.name}").projectDir = module
         }

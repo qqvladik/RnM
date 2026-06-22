@@ -1,5 +1,9 @@
 package scripts
 
+import extensions.isKmpStack
+import extensions.KMP_ONLY_MODULES
+import extensions.LEGACY_ONLY_MODULES
+
 plugins {
     id("com.android.application")
     id("scripts.android-convention")
@@ -33,10 +37,11 @@ android {
 }
 
 dependencies {
+    val skipModules = if (isKmpStack) LEGACY_ONLY_MODULES else KMP_ONLY_MODULES
     file("${rootProject.projectDir}/sources").listFiles()
         ?.filter { it.isDirectory && !it.name.contains("api") }
         ?.forEach { source ->
-            source.listFiles()?.filter { it.isModule() }?.forEach { module ->
+            source.listFiles()?.filter { it.isModule() && it.name !in skipModules }?.forEach { module ->
                 implementation(project(":${module.name}"))
             }
         }
