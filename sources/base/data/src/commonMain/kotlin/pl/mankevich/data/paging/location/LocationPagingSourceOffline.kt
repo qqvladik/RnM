@@ -1,0 +1,31 @@
+package pl.mankevich.data.paging.location
+
+import pl.mankevich.core.paging.PagingSource
+import pl.mankevich.data.mapper.mapToLocation
+import pl.mankevich.data.mapper.mapToEntity
+import pl.mankevich.model.Location
+import pl.mankevich.model.LocationFilter
+import pl.mankevich.databaseapi.dao.LocationDao
+import pl.mankevich.databaseapi.dao.Transaction
+
+class LocationPagingSourceOffline(
+    private val locationDao: LocationDao,
+    private val transaction: Transaction,
+    private val locationFilter: LocationFilter,
+) : PagingSource<Location>() {
+
+    override suspend fun getCount(): Int {
+        return locationDao.getLocationsCount(locationFilter.mapToEntity())
+    }
+
+    override suspend fun getData(limit: Int, offset: Int): List<Location> {
+        return locationDao.getLocationsList(
+            locationFilter.mapToEntity(),
+            limit,
+            offset
+        ).map { it.mapToLocation() }
+    }
+
+    override suspend fun <R> withTransaction(block: suspend () -> R): R =
+        transaction(block)
+}
