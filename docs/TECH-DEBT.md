@@ -33,3 +33,10 @@ Suboptimal choices that are **known and intentional (for now)**, with the reason
 
 Item animations in the list grids sometimes jump or break, even in release builds (`3d88461`). Suspected causes: Room's PagingSource losing the visible item (#3 above), the `@Unstable` state (#2 above), and animation-API bugs themselves.
 **Why unresolved:** entangled with #2 and #3; not worth chasing until those settle. Related: [004](decisions/004-offline-paging.md), [006](decisions/006-ui-design-system.md).
+
+### 7. KSP2 and a newer Ktor are deferred to the Kotlin 2.2 bump
+
+The build runs Kotlin 2.1.10 with **KSP1** (`ksp = "2.1.10-1.0.31"`) and **Ktor 3.0.3**. Two upgrades are intentionally held back:
+- **KSP2** (`ksp.useKSP2=true`) is a **project-wide** Gradle flag — there is no clean per-module opt-in — so enabling it would re-route the legacy control arm's **Dagger 2.53.1 + Room 2.7.1** processors onto KSP2. That violates [ADR 007](decisions/007-kmp-migration.md)'s premise (legacy is the frozen A/B baseline), and Dagger-KSP on KSP2 still has open issues ([dagger#4301](https://github.com/google/dagger/issues/4301); Dagger-KSP is beta). Nothing today needs it — KSP2 only becomes mandatory at **Kotlin 2.2** (KSP1 deprecated from 2.2.0).
+- **Newer Ktor** (3.0.3 → 3.3.x) is low-risk and KSP-independent (plain Ktor is a pure library), but was held back to keep Plan 03 minimal; 3.0.3 works.
+**Why unresolved:** both belong to the same toolchain step — bump Kotlin to 2.2, flip `ksp.useKSP2=true`, and bump Ktor — done **after** the legacy Dagger arm is retired into `di_dagger` (≥ Plan 07; ideally the Plan 10 hardening pass). **Note:** the often-cited "Ktorfit needs KSP2" is **not** a reason here — Ktorfit 2.4.0–2.5.1 run on this exact KSP1/Kotlin-2.1.10 toolchain (see [`kmp/convention-plugins.md` §1](kmp/convention-plugins.md)); plain Ktor is chosen on its own merits. Related: [007](decisions/007-kmp-migration.md), [001](decisions/001-build-system.md).

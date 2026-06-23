@@ -24,11 +24,17 @@ composeMultiplatform = "1.7.3"      # org.jetbrains.compose
 kotlinInject = "0.7.2"
 kotlinInjectAnvil = "0.1.2"
 ktor = "3.0.3"
-# Ktorfit caveat (proven in spike/): ktorfit-ksp used <ktorfit>-<ksp> coords up to 2.3.0 (max
-# -1.0.30); 2.4.0+ is plain semver but needs KSP2 (>= 2.0.2). Kotlin 2.1.10 ships KSP 1.0.31, so
-# Ktorfit needs `ksp.useKSP2=true`. If you don't want KSP2, use plain Ktor in remote_ktorfit (the
-# spike does — RnmApi stays a hand-written interface + impl).
-ktorfit = "2.2.0"
+# Ktorfit caveat (CORRECTED 2026-06-23, verified against foso.github.io/Ktorfit/CHANGELOG):
+# The `<ktorfit>-<ksp>` coord scheme (capped at KSP 1.0.30) applied only UP TO 2.3.0 — that one
+# genuinely couldn't match Kotlin 2.1.10's KSP 1.0.31. From 2.4.0 Ktorfit switched to plain semver
+# and supports KSP `>=1.0.28` on Kotlin `>=2.1.10` — i.e. 2.4.0–2.5.1 run on our exact toolchain
+# (KSP 1.0.31, Kotlin 2.1.10) on KSP1, with NO `ksp.useKSP2=true`. KSP2 is only MANDATORY at
+# Ktorfit 2.6.0+, which also requires Kotlin >=2.2. So "Ktorfit needs KSP2" was wrong for our setup.
+# We still choose plain Ktor in remote_ktorfit on its own merits — zero codegen, max commonMain
+# portability, a ~50-line hand-written RnmApi(Impl) — not because Ktorfit is blocked. KSP2 (a
+# project-wide `ksp.useKSP2` flag that also re-routes the legacy Dagger+Room processors) is deferred
+# to the Kotlin 2.2 bump; see TECH-DEBT.md #7.
+ktorfit = "2.5.1"  # if ever adopted: 2.5.1 is the last KSP1/Kotlin-2.1.10-compatible line
 sqlite = "2.5.0"                    # androidx.sqlite (bundled driver) — align with Room 2.7.x
 buildkonfig = "0.15.2"
 kermit = "2.0.5"
