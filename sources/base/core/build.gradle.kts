@@ -1,8 +1,15 @@
 plugins {
-    id("scripts.android-module-convention")
-    id("scripts.dagger-convention")
+    id("scripts.kmp-module-convention")
+    id("scripts.kmp-dagger-android-convention") // TEMPORARY: androidMain Dagger shim, removed in Plan 07
 }
 
-dependencies {
-    implementation(libs.androidx.paging.runtime)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.androidx.paging.common)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+    }
 }

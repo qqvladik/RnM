@@ -5,8 +5,8 @@ fun formatSeasonAndEpisode(season: Int?, episode: Int?): String? {
     if (season == null && episode == null) {
         return null
     }
-    val seasonStr = if (season != null && season >=0 ) "S%02d".format(season) else ""
-    val episodeStr = if (episode != null && episode >= 0) "E%02d".format(episode) else ""
+    val seasonStr = if (season != null && season >= 0) "S" + season.toString().padStart(2, '0') else ""
+    val episodeStr = if (episode != null && episode >= 0) "E" + episode.toString().padStart(2, '0') else ""
     return seasonStr + episodeStr
 }
 

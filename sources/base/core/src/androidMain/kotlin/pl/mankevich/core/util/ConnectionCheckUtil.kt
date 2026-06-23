@@ -6,8 +6,9 @@ import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketAddress
+import java.net.UnknownHostException
 
-suspend fun checkConnection(dispatcher: CoroutineDispatcher): Boolean {
+actual suspend fun checkConnection(dispatcher: CoroutineDispatcher): Boolean {
     return withContext(dispatcher) {
         try {
             val timeoutMs = 1500
@@ -23,3 +24,5 @@ suspend fun checkConnection(dispatcher: CoroutineDispatcher): Boolean {
         }
     }
 }
+
+actual fun isNoConnectionError(throwable: Throwable): Boolean = throwable is UnknownHostException
