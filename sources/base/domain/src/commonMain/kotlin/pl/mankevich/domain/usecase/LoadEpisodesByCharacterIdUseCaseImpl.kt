@@ -4,10 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import pl.mankevich.dataapi.repository.EpisodeRepository
 import pl.mankevich.domainapi.usecase.LoadEpisodesByCharacterIdUseCase
 import pl.mankevich.model.Episode
-import javax.inject.Inject
-
-class LoadEpisodesByCharacterIdUseCaseImpl
-@Inject constructor(
+class LoadEpisodesByCharacterIdUseCaseImpl(
     private val episodesRepository: EpisodeRepository,
 ) : LoadEpisodesByCharacterIdUseCase {
 

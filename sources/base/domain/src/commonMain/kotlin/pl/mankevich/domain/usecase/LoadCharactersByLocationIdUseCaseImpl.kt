@@ -4,10 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import pl.mankevich.dataapi.repository.CharacterRepository
 import pl.mankevich.domainapi.usecase.LoadCharactersByLocationIdUseCase
 import pl.mankevich.model.Character
-import javax.inject.Inject
-
-class LoadCharactersByLocationIdUseCaseImpl
-@Inject constructor(
+class LoadCharactersByLocationIdUseCaseImpl(
     private val characterRepository: CharacterRepository,
 ) : LoadCharactersByLocationIdUseCase {
 

@@ -5,10 +5,7 @@ import pl.mankevich.dataapi.repository.LocationRepository
 import pl.mankevich.domainapi.result.LocationsResult
 import pl.mankevich.domainapi.usecase.LoadLocationsListUseCase
 import pl.mankevich.model.LocationFilter
-import javax.inject.Inject
-
-class LoadLocationsListUseCaseImpl
-@Inject constructor(
+class LoadLocationsListUseCaseImpl(
     private val locationRepository: LocationRepository
 ) : LoadLocationsListUseCase {
 

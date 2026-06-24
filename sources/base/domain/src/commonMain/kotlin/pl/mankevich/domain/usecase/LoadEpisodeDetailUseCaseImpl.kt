@@ -6,10 +6,7 @@ import pl.mankevich.dataapi.dto.EpisodeDetailResultDto
 import pl.mankevich.dataapi.repository.EpisodeRepository
 import pl.mankevich.domainapi.result.EpisodeDetailResult
 import pl.mankevich.domainapi.usecase.LoadEpisodeDetailUseCase
-import javax.inject.Inject
-
-class LoadEpisodeDetailUseCaseImpl
-@Inject constructor(
+class LoadEpisodeDetailUseCaseImpl(
     private val episodeRepository: EpisodeRepository
 ) : LoadEpisodeDetailUseCase {
 

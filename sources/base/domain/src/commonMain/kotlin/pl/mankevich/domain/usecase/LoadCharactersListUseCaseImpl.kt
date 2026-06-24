@@ -5,10 +5,7 @@ import pl.mankevich.dataapi.repository.CharacterRepository
 import pl.mankevich.domainapi.result.CharactersResult
 import pl.mankevich.domainapi.usecase.LoadCharactersListUseCase
 import pl.mankevich.model.CharacterFilter
-import javax.inject.Inject
-
-class LoadCharactersListUseCaseImpl
-@Inject constructor(
+class LoadCharactersListUseCaseImpl(
     private val characterRepository: CharacterRepository
 ) : LoadCharactersListUseCase {
 

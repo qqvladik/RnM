@@ -6,10 +6,7 @@ import pl.mankevich.dataapi.dto.CharacterDetailResultDto
 import pl.mankevich.dataapi.repository.CharacterRepository
 import pl.mankevich.domainapi.result.CharacterDetailResult
 import pl.mankevich.domainapi.usecase.LoadCharacterDetailUseCase
-import javax.inject.Inject
-
-class LoadCharacterDetailUseCaseImpl
-@Inject constructor(
+class LoadCharacterDetailUseCaseImpl(
     private val characterRepository: CharacterRepository
 ) : LoadCharacterDetailUseCase {
 

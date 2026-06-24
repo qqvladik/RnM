@@ -5,10 +5,7 @@ import pl.mankevich.dataapi.repository.EpisodeRepository
 import pl.mankevich.domainapi.result.EpisodesResult
 import pl.mankevich.domainapi.usecase.LoadEpisodesListUseCase
 import pl.mankevich.model.EpisodeFilter
-import javax.inject.Inject
-
-class LoadEpisodesListUseCaseImpl
-@Inject constructor(
+class LoadEpisodesListUseCaseImpl(
     private val episodeRepository: EpisodeRepository
 ) : LoadEpisodesListUseCase {
 

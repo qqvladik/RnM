@@ -6,10 +6,7 @@ import pl.mankevich.dataapi.dto.LocationDetailResultDto
 import pl.mankevich.dataapi.repository.LocationRepository
 import pl.mankevich.domainapi.result.LocationDetailResult
 import pl.mankevich.domainapi.usecase.LoadLocationDetailUseCase
-import javax.inject.Inject
-
-class LoadLocationDetailUseCaseImpl
-@Inject constructor(
+class LoadLocationDetailUseCaseImpl(
     private val locationRepository: LocationRepository
 ) : LoadLocationDetailUseCase {
 
