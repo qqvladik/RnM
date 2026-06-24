@@ -10,10 +10,8 @@ import pl.mankevich.databaseroom.mapper.mapToEntity
 import pl.mankevich.databaseroom.mapper.mapToRoom
 import pl.mankevich.databaseroom.room.dao.CharacterPageKeyRoomDao
 import pl.mankevich.databaseroom.room.dao.CharacterRoomDao
-import javax.inject.Inject
 
-class CharacterDaoImpl
-@Inject constructor(
+class CharacterDaoImpl(
     private val characterRoomDao: CharacterRoomDao,
     private val characterPageKeyRoomDao: CharacterPageKeyRoomDao
 ) : CharacterDao() {

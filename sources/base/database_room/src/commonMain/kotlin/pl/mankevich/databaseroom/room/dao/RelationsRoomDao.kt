@@ -15,10 +15,10 @@ import pl.mankevich.databaseroom.room.entity.LocationCharacterRoomEntity.Compani
 interface RelationsRoomDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    fun insertEpisodeCharacterList(episodeCharacterList: List<EpisodeCharacterRoomEntity>)
+    suspend fun insertEpisodeCharacterList(episodeCharacterList: List<EpisodeCharacterRoomEntity>)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    fun insertLocationCharacterList(locationCharacterList: List<LocationCharacterRoomEntity>)
+    suspend fun insertLocationCharacterList(locationCharacterList: List<LocationCharacterRoomEntity>)
 
     @Query(
         "SELECT $EPISODE_ID_COLUMN FROM $EPISODE_CHARACTER_TABLE_NAME " +

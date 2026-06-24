@@ -65,9 +65,11 @@ class EpisodeRemoteMediator(
             }
 
             transaction {
-                val episodes = episodesListResponse.episodesResponse.map { episodeResponse ->
-                    relationsDao.insertEpisodeCharacters(episodeResponse.id, episodeResponse.characterIds)
-                    episodeResponse.mapToEpisodeDto()
+                val episodes = buildList {
+                    for (episodeResponse in episodesListResponse.episodesResponse) {
+                        relationsDao.insertEpisodeCharacters(episodeResponse.id, episodeResponse.characterIds)
+                        add(episodeResponse.mapToEpisodeDto())
+                    }
                 }
 
                 episodeDao.insertPageKeysList(idPageKeys)

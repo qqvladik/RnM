@@ -4,11 +4,11 @@ import kotlinx.coroutines.flow.Flow
 
 interface RelationsDao {
 
-    fun insertCharacterEpisodes(characterId: Int, episodeIds: List<Int>)
+    suspend fun insertCharacterEpisodes(characterId: Int, episodeIds: List<Int>)
 
-    fun insertLocationCharacters(locationId: Int, characterIds: List<Int>)
+    suspend fun insertLocationCharacters(locationId: Int, characterIds: List<Int>)
 
-    fun insertEpisodeCharacters(episodeId: Int, characterIds: List<Int>)
+    suspend fun insertEpisodeCharacters(episodeId: Int, characterIds: List<Int>)
 
     fun getEpisodeIdsByCharacterId(characterId: Int): Flow<List<Int>>
 

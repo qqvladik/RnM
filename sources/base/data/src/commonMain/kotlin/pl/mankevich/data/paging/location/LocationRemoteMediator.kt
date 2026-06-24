@@ -65,9 +65,11 @@ class LocationRemoteMediator(
             }
 
             transaction {
-                val locations = locationsListResponse.locationsResponse.map { locationResponse ->
-                    relationsDao.insertLocationCharacters(locationResponse.id, locationResponse.residentIds)
-                    locationResponse.mapToLocationDto()
+                val locations = buildList {
+                    for (locationResponse in locationsListResponse.locationsResponse) {
+                        relationsDao.insertLocationCharacters(locationResponse.id, locationResponse.residentIds)
+                        add(locationResponse.mapToLocationDto())
+                    }
                 }
 
                 locationDao.insertPageKeysList(idPageKeys)

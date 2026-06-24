@@ -10,10 +10,8 @@ import pl.mankevich.databaseroom.mapper.mapToEntity
 import pl.mankevich.databaseroom.mapper.mapToRoom
 import pl.mankevich.databaseroom.room.dao.LocationPageKeyRoomDao
 import pl.mankevich.databaseroom.room.dao.LocationRoomDao
-import javax.inject.Inject
 
-class LocationDaoImpl
-@Inject constructor(
+class LocationDaoImpl(
     private val locationRoomDao: LocationRoomDao,
     private val locationPageKeyRoomDao: LocationPageKeyRoomDao
 ) : LocationDao() {

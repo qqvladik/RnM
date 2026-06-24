@@ -10,7 +10,6 @@ import pl.mankevich.databaseapi.di.StorageProvider
     dependencies = [AndroidDependenciesProvider::class],
     modules = [
         RoomModule::class,
-        StorageRoomDaoModule::class,
     ]
 )
 interface StorageRoomComponent : StorageProvider {

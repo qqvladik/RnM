@@ -64,9 +64,11 @@ class CharacterRemoteMediator(
             }
 
             transaction {
-                val characters = charactersListResponse.charactersResponse.map { characterResponse ->
-                    relationsDao.insertCharacterEpisodes(characterResponse.id, characterResponse.episodeIds)
-                    characterResponse.mapToCharacterDto()
+                val characters = buildList {
+                    for (characterResponse in charactersListResponse.charactersResponse) {
+                        relationsDao.insertCharacterEpisodes(characterResponse.id, characterResponse.episodeIds)
+                        add(characterResponse.mapToCharacterDto())
+                    }
                 }
 
                 characterDao.insertPageKeysList(idPageKeys)

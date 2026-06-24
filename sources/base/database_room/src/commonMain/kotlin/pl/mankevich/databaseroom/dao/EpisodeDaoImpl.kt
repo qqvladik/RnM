@@ -10,11 +10,9 @@ import pl.mankevich.databaseroom.mapper.mapToEntity
 import pl.mankevich.databaseroom.mapper.mapToRoom
 import pl.mankevich.databaseroom.room.dao.EpisodePageKeyRoomDao
 import pl.mankevich.databaseroom.room.dao.EpisodeRoomDao
-import javax.inject.Inject
 import kotlin.collections.map
 
-class EpisodeDaoImpl
-@Inject constructor(
+class EpisodeDaoImpl(
     private val episodeRoomDao: EpisodeRoomDao,
     private val episodePageKeyRoomDao: EpisodePageKeyRoomDao
 ) : EpisodeDao() {
