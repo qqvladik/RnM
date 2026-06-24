@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.room.withTransaction
 import dagger.Module
 import dagger.Provides
+import kotlinx.coroutines.Dispatchers
 import pl.mankevich.core.di.FeatureScope
 import pl.mankevich.databaseapi.dao.CharacterDao
 import pl.mankevich.databaseapi.dao.EpisodeDao
@@ -25,7 +26,7 @@ class RoomModule {
     @Provides
     fun provideDataBase(context: Context): RnmDatabase =
         Room.databaseBuilder<RnmDatabase>(context, RnmDatabase.DATABASE_NAME)
-            .buildRnmDatabase()
+            .buildRnmDatabase(Dispatchers.IO)
 
     @FeatureScope
     @Provides

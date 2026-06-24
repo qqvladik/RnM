@@ -1,6 +1,7 @@
 package pl.mankevich.databaseroom
 
 import androidx.room.Room
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import pl.mankevich.databaseapi.entity.CharacterEntity
 import pl.mankevich.databaseapi.entity.CharacterFilterEntity
@@ -24,7 +25,7 @@ class RnmDatabaseRoundTripTest {
     @BeforeTest
     fun setUp() {
         dbFile = File.createTempFile("rnm_test", ".db").also { it.delete() }
-        database = Room.databaseBuilder<RnmDatabase>(name = dbFile.absolutePath).buildRnmDatabase()
+        database = Room.databaseBuilder<RnmDatabase>(name = dbFile.absolutePath).buildRnmDatabase(Dispatchers.IO)
         characterDao = CharacterDaoImpl(
             database.getCharacterDao(),
             database.getCharacterPageKeyDao()
@@ -35,6 +36,8 @@ class RnmDatabaseRoundTripTest {
     fun tearDown() {
         database.close()
         dbFile.delete()
+        File("${dbFile.absolutePath}-wal").delete()
+        File("${dbFile.absolutePath}-shm").delete()
     }
 
     private fun character(id: Int, name: String) = CharacterEntity(
