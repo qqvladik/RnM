@@ -1,42 +1,28 @@
 package pl.mankevich.designsystem.utils
 
-import android.content.res.Configuration
-import android.view.ViewTreeObserver
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 
 @Composable
 fun keyboardAsState(): State<Boolean> {
-    val keyboardState = remember { mutableStateOf(false) }
-    val view = LocalView.current
-    val viewTreeObserver = view.viewTreeObserver
-    DisposableEffect(viewTreeObserver) {
-        val listener = ViewTreeObserver.OnGlobalLayoutListener {
-            keyboardState.value = ViewCompat.getRootWindowInsets(view)
-                ?.isVisible(WindowInsetsCompat.Type.ime()) != false
-        }
-        viewTreeObserver.addOnGlobalLayoutListener(listener)
-        onDispose { viewTreeObserver.removeOnGlobalLayoutListener(listener) }
-    }
-    return keyboardState
+    val density = LocalDensity.current
+    val imeBottom = WindowInsets.ime.getBottom(density)
+    return rememberUpdatedState(imeBottom > 0)
 }
 
 @Composable
@@ -51,11 +37,10 @@ private fun <T : Any> snapshotStateListSaver() = listSaver<SnapshotStateList<T>,
     restore = { it.toMutableStateList() },
 )
 
+// containerSize is not in the common WindowInfo interface in CMP 1.7.3 (only skikoMain/androidMain);
+// implemented via expect/actual in androidMain and desktopMain.
 @Composable
-fun isLandscape(): Boolean = when (LocalConfiguration.current.orientation) {
-    Configuration.ORIENTATION_LANDSCAPE -> true
-    else -> false
-}
+expect fun isLandscape(): Boolean
 
 @Composable
 fun ObserveGridStateToClearFocus(

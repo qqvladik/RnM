@@ -1,6 +1,5 @@
 package pl.mankevich.designsystem.theme
 
-import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -9,7 +8,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.tooling.preview.Preview
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import pl.mankevich.designsystem.utils.ProvideAnimatedVisibilityScope
 import pl.mankevich.designsystem.utils.ProvideSharedTransitionScope
 
@@ -55,7 +54,7 @@ fun RnmTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = RnmTypography,
+        typography = rnmTypography(),
     ) {
         SharedTransitionLayout {
             ProvideSharedTransitionScope {
@@ -75,28 +74,5 @@ fun RnmTheme(
     }
 }
 
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_NO,
-    name = "1 Light theme portrait",
-    showBackground = true,
-    backgroundColor = 0xFFFFFFFF
-)
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_YES,
-    name = "1 Dark theme portrait",
-    showBackground = true,
-    backgroundColor = 0xFF1E1E20
-)
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_NO,
-    name = "2 Light theme landscape",
-    showBackground = true,
-    backgroundColor = 0xFFFFFFFF, device = "spec:parent=pixel_5,orientation=landscape"
-)
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_YES,
-    name = "2 Dark theme landscape",
-    showBackground = true,
-    backgroundColor = 0xFF1E1E20, device = "spec:parent=pixel_5,orientation=landscape"
-)
+@Preview
 annotation class ThemePreviews

@@ -49,7 +49,7 @@ fun IconText(
                     .let { baseModifier ->
                         if (iconSharedElementKey != null) {
                             baseModifier.sharedElement(
-                                sharedContentState = rememberSharedContentState(key = iconSharedElementKey),
+                                state = rememberSharedContentState(key = iconSharedElementKey),
                                 animatedVisibilityScope = LocalAnimatedVisibilityScope.current
                             )
                         } else {
@@ -70,7 +70,7 @@ fun IconText(
                     if (textSharedElementKey != null) {
                         baseModifier.sharedBounds(
                             sharedContentState = rememberSharedContentState(key = textSharedElementKey),
-                            animatedVisibilityScope = LocalAnimatedVisibilityScope.current
+                            animatedVisibilityScope = LocalAnimatedVisibilityScope.current,
                         )
                     } else {
                         baseModifier

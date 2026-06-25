@@ -1,6 +1,5 @@
 package pl.mankevich.designsystem.utils
 
-import android.annotation.SuppressLint
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -17,7 +16,6 @@ import pl.mankevich.designsystem.utils.placeholder.PlaceholderHighlight
 import pl.mankevich.designsystem.utils.placeholder.placeholder
 import pl.mankevich.designsystem.utils.placeholder.shimmer
 
-@SuppressLint("UnnecessaryComposedModifier")
 fun Modifier.placeholderConnecting(
     shape: Shape = RectangleShape,
     visible: Boolean = true,
