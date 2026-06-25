@@ -9,6 +9,7 @@ coreKtx = "1.16.0"
 dagger = "2.53.1"
 kotlin = "2.1.10"
 composeMultiplatform = "1.7.3"     # org.jetbrains.compose — must track the Kotlin/Compose-compiler matrix
+lifecycleMultiplatform = "2.8.4"   # org.jetbrains.androidx.lifecycle — pinned to the CMP 1.7.3 matrix
 kotlinxSerializationJson = "1.7.3"
 ksp = "2.1.10-1.0.31"
 lifecycle = "2.8.7"
@@ -46,6 +47,13 @@ androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
+
+# Multiplatform lifecycle (JetBrains) — the common ViewModel/viewModelScope + collectAsStateWithLifecycle.
+# On Android these resolve to / align with androidx.lifecycle, so they coexist with the legacy app's
+# androidx.lifecycle (proven by the :app:assembleDebug gate). Versions must track the CMP matrix.
+lifecycle-viewmodel-mp = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "lifecycleMultiplatform" }
+lifecycle-viewmodel-compose-mp = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycleMultiplatform" }
+lifecycle-runtime-compose-mp = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleMultiplatform" }
 
 androidx-lifecycle-runtimeCompose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewModelCompose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
