@@ -8,6 +8,7 @@ coreSplashscreen = "1.0.1"
 coreKtx = "1.16.0"
 dagger = "2.53.1"
 kotlin = "2.1.10"
+composeMultiplatform = "1.7.3"     # org.jetbrains.compose — must track the Kotlin/Compose-compiler matrix
 kotlinxSerializationJson = "1.7.3"
 ksp = "2.1.10-1.0.31"
 lifecycle = "2.8.7"
@@ -34,6 +35,12 @@ androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", versi
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-material3-adaptive = { group = "androidx.compose.material3.adaptive", name = "adaptive" }
 androidx-compose-material3-adaptive-navigationSuite = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite" }
+# Compose Multiplatform — adaptive navigation suite (CMP variant of androidx material3-adaptive-navigation-suite).
+# Versioned in lockstep with the org.jetbrains.compose plugin. design_system imports only the
+# `androidx.compose.material3.adaptive.navigationsuite.*` package, which this artifact supplies; the
+# adaptive *core* (org.jetbrains.compose.material3.adaptive:adaptive) is dropped — nothing imports it
+# directly and it arrives transitively if the suite needs it.
+compose-material3-adaptive-navigationSuite = { group = "org.jetbrains.compose.material3", name = "material3-adaptive-navigation-suite", version.ref = "composeMultiplatform" }
 androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
@@ -86,6 +93,7 @@ kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-pl
 compose-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 room-gradlePlugin = { group = "androidx.room", name = "room-gradle-plugin", version.ref = "room" }
+composeMultiplatform-gradlePlugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "composeMultiplatform" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
@@ -96,6 +104,7 @@ jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = 
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 room = { id = "androidx.room", version.ref = "room" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 secrets = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secrets" }
 
 

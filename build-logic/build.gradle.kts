@@ -9,6 +9,7 @@ dependencies {
     implementation(libs.android.gradlePlugin)
     implementation(libs.kotlin.gradlePlugin)
     implementation(libs.compose.gradlePlugin)
+    implementation(libs.composeMultiplatform.gradlePlugin)
     implementation(libs.ksp.gradlePlugin)
     implementation(libs.room.gradlePlugin)
     // Accessing the Version Catalog in convention plugins according to
