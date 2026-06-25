@@ -42,7 +42,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,8 +61,6 @@ fun FilterDialog(
     chipHeight: Dp,
     onDismissed: () -> Unit,
 ) {
-    val configuration = LocalConfiguration.current
-
     /**
      * usePlatformDefaultWidth = false is use as a temporary fix to allow
      * height recalculation during recomposition. This, however, causes
@@ -73,7 +70,7 @@ fun FilterDialog(
      */
     AlertDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.widthIn(max = (configuration.screenWidthDp * 0.9).dp),
+        modifier = Modifier.widthIn(max = (screenWidthDp() * 0.9).dp),
         onDismissRequest = { onDismissed() },
         title = {
             Text(

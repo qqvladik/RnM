@@ -146,7 +146,7 @@ fun LocationCard(
                         .renderInSharedTransitionScopeOverlay()
                         .animateEnterExit()
                         .sharedElement(
-                            sharedContentState = rememberSharedContentState(
+                            state = rememberSharedContentState(
                                 key = LocationSharedElementKey(
                                     id = id,
                                     sharedType = LocationSharedElementType.Icon,

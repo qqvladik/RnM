@@ -1,6 +1,6 @@
 package pl.mankevich.coreui.mvi
 
-import android.util.Log
+import pl.mankevich.core.util.Logger
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -41,7 +41,7 @@ abstract class MviViewModel<in TIntent : Any, TStateWithEffects>(
                 transforms.emitAll(executeIntent(intent))
             } catch (throwable: Throwable) {
                 if (viewModelScope.isActive && throwable !is TerminatedIntentException) {
-                    Log.d("MVI", "Error while executing intent $intent: $throwable")
+                    Logger.warn("MVI", "Error while executing intent $intent: $throwable")
                 }
             }
         }
@@ -66,7 +66,7 @@ abstract class MviViewModel<in TIntent : Any, TStateWithEffects>(
         return try {
             transform.reduce(previousStateWithEffects)
         } catch (throwable: Throwable) {
-            Log.d("MVI", "Failed to reduce state with effects: $throwable")
+            Logger.warn("MVI", "Failed to reduce state with effects: $throwable")
             previousStateWithEffects
         }
     }
