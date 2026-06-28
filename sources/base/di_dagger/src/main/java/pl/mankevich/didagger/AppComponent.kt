@@ -18,6 +18,7 @@ import pl.mankevich.episodedetail.di.EpisodeDetailViewModelModule
 import pl.mankevich.episodeslist.di.EpisodesListViewModelModule
 import pl.mankevich.locationdetail.di.LocationDetailViewModelModule
 import pl.mankevich.locationslist.di.LocationsListViewModelModule
+import pl.mankevich.coreui.navigation.FeatureEntriesModule
 import pl.mankevich.remoteretrofit.di.NetworkRetrofitComponent
 
 @FeatureScope
@@ -28,6 +29,7 @@ import pl.mankevich.remoteretrofit.di.NetworkRetrofitComponent
     ],
     modules = [
         NavigationModule::class,
+        FeatureEntriesModule::class,
         ViewModelFactoryModule::class,
         CharactersListViewModelModule::class,
         CharacterDetailViewModelModule::class,

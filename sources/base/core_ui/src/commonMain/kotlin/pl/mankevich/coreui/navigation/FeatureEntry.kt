@@ -8,8 +8,10 @@ import androidx.navigation.NavDeepLink
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import pl.mankevich.designsystem.utils.ProvideAnimatedVisibilityScope
+import kotlin.jvm.JvmSuppressWildcards
+import kotlin.reflect.KClass
 
-typealias FeatureEntries = Map<Class<out FeatureEntry<*>>, @JvmSuppressWildcards FeatureEntry<*>>
+typealias FeatureEntries = Map<KClass<out FeatureEntry<*>>, @JvmSuppressWildcards FeatureEntry<*>>
 
 interface FeatureEntry<T : Any> {
 
@@ -65,10 +67,10 @@ interface AggregateFeatureEntry : FeatureEntry<String> {
 }
 
 inline fun <reified T : FeatureEntry<*>> FeatureEntries.find(): T =
-    findOrNull() ?: error("Unable to find '${T::class.java}' in feature entries map.")
+    findOrNull() ?: error("Unable to find '${T::class}' in feature entries map.")
 
 inline fun <reified T : FeatureEntry<*>> FeatureEntries.findOrNull(): T? =
-    this[T::class.java] as? T
+    this[T::class] as? T
 
 fun FeatureEntries.toComposableFeatureEntries(): List<ComposableFeatureEntry<*>> =
     map {

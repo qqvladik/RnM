@@ -12,7 +12,7 @@ import pl.mankevich.characterslistapi.CharactersListEntry
 import pl.mankevich.characterslistapi.CharactersListRoute
 import pl.mankevich.coreui.navigation.FeatureEntries
 import pl.mankevich.coreui.navigation.find
-import pl.mankevich.coreui.viewmodel.daggerViewModel
+import pl.mankevich.coreui.viewmodel.rememberFeatureViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
 import pl.mankevich.model.CharacterFilter
 import javax.inject.Inject
@@ -26,7 +26,7 @@ class CharactersListEntryImpl @Inject constructor() : CharactersListEntry() {
         backStackEntry: NavBackStackEntry
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
-        val viewModel = daggerViewModel<CharactersListViewModel>(
+        val viewModel = rememberFeatureViewModel<CharactersListViewModel>(
             factory = dependenciesProvider.getViewModelFactory()
         )
         CharactersListScreen(

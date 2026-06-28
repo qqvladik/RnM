@@ -12,7 +12,7 @@ import pl.mankevich.characterdetailapi.CharacterDetailRoute
 import pl.mankevich.characterslistapi.CharactersListEntry
 import pl.mankevich.coreui.navigation.FeatureEntries
 import pl.mankevich.coreui.navigation.find
-import pl.mankevich.coreui.viewmodel.daggerViewModel
+import pl.mankevich.coreui.viewmodel.rememberFeatureViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
 import pl.mankevich.episodedetailapi.EpisodeDetailEntry
 import pl.mankevich.locationdetailapi.LocationDetailEntry
@@ -27,7 +27,7 @@ class CharacterDetailEntryImpl @Inject constructor() : CharacterDetailEntry() {
         backStackEntry: NavBackStackEntry,
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
-        val viewModel = daggerViewModel<CharacterDetailViewModel>(
+        val viewModel = rememberFeatureViewModel<CharacterDetailViewModel>(
             factory = dependenciesProvider.getViewModelFactory()
         )
 

@@ -6,12 +6,8 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-inline fun <reified VM : ViewModel> daggerViewModel(
+inline fun <reified VM : ViewModel> rememberFeatureViewModel(
     factory: ViewModelFactory
-): VM {
-    return viewModel {
-        factory.create(VM::class.java, createSavedStateHandle())
-    }
+): VM = viewModel {
+    factory.create(VM::class, createSavedStateHandle())
 }
-
-

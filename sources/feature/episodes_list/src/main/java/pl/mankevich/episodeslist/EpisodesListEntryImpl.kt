@@ -9,7 +9,7 @@ import pl.mankevich.core.util.extractEpisode
 import pl.mankevich.core.util.extractSeason
 import pl.mankevich.coreui.navigation.FeatureEntries
 import pl.mankevich.coreui.navigation.find
-import pl.mankevich.coreui.viewmodel.daggerViewModel
+import pl.mankevich.coreui.viewmodel.rememberFeatureViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
 import pl.mankevich.episodedetailapi.EpisodeDetailEntry
 import pl.mankevich.episodeslist.presentation.EpisodesListScreen
@@ -28,7 +28,7 @@ class EpisodesListEntryImpl @Inject constructor() : EpisodesListEntry() {
         backStackEntry: NavBackStackEntry
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
-        val viewModel = daggerViewModel<EpisodesListViewModel>(
+        val viewModel = rememberFeatureViewModel<EpisodesListViewModel>(
             factory = dependenciesProvider.getViewModelFactory()
         )
         EpisodesListScreen(

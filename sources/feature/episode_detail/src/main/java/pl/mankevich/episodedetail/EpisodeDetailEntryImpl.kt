@@ -8,7 +8,7 @@ import androidx.navigation.toRoute
 import pl.mankevich.characterdetailapi.CharacterDetailEntry
 import pl.mankevich.coreui.navigation.FeatureEntries
 import pl.mankevich.coreui.navigation.find
-import pl.mankevich.coreui.viewmodel.daggerViewModel
+import pl.mankevich.coreui.viewmodel.rememberFeatureViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
 import pl.mankevich.episodedetail.presentation.EpisodeDetailScreen
 import pl.mankevich.episodedetail.presentation.viewmodel.EpisodeDetailViewModel
@@ -26,7 +26,7 @@ class EpisodeDetailEntryImpl @Inject constructor() : EpisodeDetailEntry() {
         backStackEntry: NavBackStackEntry,
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
-        val viewModel = daggerViewModel<EpisodeDetailViewModel>(
+        val viewModel = rememberFeatureViewModel<EpisodeDetailViewModel>(
             factory = dependenciesProvider.getViewModelFactory()
         )
 

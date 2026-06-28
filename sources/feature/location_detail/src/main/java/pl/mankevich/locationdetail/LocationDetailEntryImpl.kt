@@ -8,7 +8,7 @@ import androidx.navigation.toRoute
 import pl.mankevich.characterdetailapi.CharacterDetailEntry
 import pl.mankevich.coreui.navigation.FeatureEntries
 import pl.mankevich.coreui.navigation.find
-import pl.mankevich.coreui.viewmodel.daggerViewModel
+import pl.mankevich.coreui.viewmodel.rememberFeatureViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
 import pl.mankevich.locationdetail.presentation.LocationDetailScreen
 import pl.mankevich.locationdetail.presentation.viewmodel.LocationDetailViewModel
@@ -26,7 +26,7 @@ class LocationDetailEntryImpl @Inject constructor() : LocationDetailEntry() {
         backStackEntry: NavBackStackEntry,
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
-        val viewModel = daggerViewModel<LocationDetailViewModel>(
+        val viewModel = rememberFeatureViewModel<LocationDetailViewModel>(
             factory = dependenciesProvider.getViewModelFactory()
         )
 

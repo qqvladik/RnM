@@ -6,17 +6,18 @@ import pl.mankevich.coreui.viewmodel.ViewModelAssistedFactory
 import pl.mankevich.coreui.viewmodel.ViewModelFactory
 import javax.inject.Inject
 import javax.inject.Provider
+import kotlin.reflect.KClass
 
 class DaggerViewModelFactory @Inject constructor(
     private val assistedFactoryMap: Map<Class<out ViewModel>, @JvmSuppressWildcards Provider<ViewModelAssistedFactory<out ViewModel>>>,
     private val viewModelProviders: Map<Class<out ViewModel>, @JvmSuppressWildcards Provider<ViewModel>>
 ) : ViewModelFactory {
 
-    @Suppress("UNCHECKED_CAST")
-    override fun <VM : ViewModel> create(modelClass: Class<VM>, handle: SavedStateHandle): VM {
+    override fun <VM : ViewModel> create(modelClass: KClass<VM>, handle: SavedStateHandle): VM {
+        val javaClass = modelClass.java
         val viewModel =
-            createAssistedInjectViewModel(modelClass, handle)
-                ?: createInjectViewModel(modelClass)
+            createAssistedInjectViewModel(javaClass, handle)
+                ?: createInjectViewModel(javaClass)
                 ?: throw IllegalArgumentException("Unknown model class $modelClass")
 
         try {
