@@ -23,6 +23,7 @@ configure<KotlinMultiplatformExtension> {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
+            implementation(compose.materialIconsExtended)   // CMP 1.10+ no longer brings material icons transitively via compose.material3
             implementation(compose.components.resources)        // generates the `Res` accessor
             implementation(compose.components.uiToolingPreview)  // CMP @Preview
         }
