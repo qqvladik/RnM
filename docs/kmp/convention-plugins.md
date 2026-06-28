@@ -143,7 +143,6 @@ configure<KotlinMultiplatformExtension> {
 
     androidTarget()
     jvm("desktop")
-    iosX64()
     iosArm64()
     iosSimulatorArm64()
 
@@ -301,7 +300,7 @@ kotlin {
     androidTarget()
     if (isKmpStack) {
         jvm("desktop")
-        iosX64(); iosArm64(); iosSimulatorArm64()
+        iosArm64(); iosSimulatorArm64()
     }
     sourceSets {
         commonMain.dependencies {
