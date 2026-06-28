@@ -5,7 +5,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.toRoute
-import pl.mankevich.characterdetail.di.CharacterDetailComponent
 import pl.mankevich.characterdetail.presentation.CharacterDetailScreen
 import pl.mankevich.characterdetail.presentation.viewmodel.CharacterDetailViewModel
 import pl.mankevich.characterdetailapi.CharacterDetailEntry
@@ -29,7 +28,7 @@ class CharacterDetailEntryImpl @Inject constructor() : CharacterDetailEntry() {
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
         val viewModel = daggerViewModel<CharacterDetailViewModel>(
-            factory = CharacterDetailComponent.init(dependenciesProvider).getViewModelFactory()
+            factory = dependenciesProvider.getViewModelFactory()
         )
 
         CharacterDetailScreen(

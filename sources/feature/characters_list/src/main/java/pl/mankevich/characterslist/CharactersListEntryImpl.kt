@@ -6,7 +6,6 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.toRoute
 import pl.mankevich.characterdetailapi.CharacterDetailEntry
-import pl.mankevich.characterslist.di.CharactersListComponent
 import pl.mankevich.characterslist.presentation.CharactersListScreen
 import pl.mankevich.characterslist.presentation.viewmodel.CharactersListViewModel
 import pl.mankevich.characterslistapi.CharactersListEntry
@@ -28,7 +27,7 @@ class CharactersListEntryImpl @Inject constructor() : CharactersListEntry() {
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
         val viewModel = daggerViewModel<CharactersListViewModel>(
-            factory = CharactersListComponent.init(dependenciesProvider).getViewModelFactory()
+            factory = dependenciesProvider.getViewModelFactory()
         )
         CharactersListScreen(
             viewModel = viewModel,

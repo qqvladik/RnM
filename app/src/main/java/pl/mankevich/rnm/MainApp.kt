@@ -3,7 +3,7 @@ package pl.mankevich.rnm
 import android.app.Application
 import pl.mankevich.dependencies.App
 import pl.mankevich.dependencies.DependenciesProvider
-import pl.mankevich.rnm.di.AppComponent
+import pl.mankevich.didagger.AppComponent
 
 class MainApp : Application(), App {
 

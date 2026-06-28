@@ -10,7 +10,6 @@ import pl.mankevich.coreui.navigation.FeatureEntries
 import pl.mankevich.coreui.navigation.find
 import pl.mankevich.coreui.viewmodel.daggerViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
-import pl.mankevich.episodedetail.di.EpisodeDetailComponent
 import pl.mankevich.episodedetail.presentation.EpisodeDetailScreen
 import pl.mankevich.episodedetail.presentation.viewmodel.EpisodeDetailViewModel
 import pl.mankevich.episodedetailapi.EpisodeDetailEntry
@@ -28,7 +27,7 @@ class EpisodeDetailEntryImpl @Inject constructor() : EpisodeDetailEntry() {
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
         val viewModel = daggerViewModel<EpisodeDetailViewModel>(
-            factory = EpisodeDetailComponent.init(dependenciesProvider).getViewModelFactory()
+            factory = dependenciesProvider.getViewModelFactory()
         )
 
         EpisodeDetailScreen(

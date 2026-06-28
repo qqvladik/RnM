@@ -10,7 +10,6 @@ import pl.mankevich.coreui.navigation.find
 import pl.mankevich.coreui.viewmodel.daggerViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
 import pl.mankevich.locationdetailapi.LocationDetailEntry
-import pl.mankevich.locationslist.di.LocationsListComponent
 import pl.mankevich.locationslist.presentation.LocationsListScreen
 import pl.mankevich.locationslist.presentation.viewmodel.LocationsListViewModel
 import pl.mankevich.locationslistapi.LocationsListEntry
@@ -28,7 +27,7 @@ class LocationsListEntryImpl @Inject constructor() : LocationsListEntry() {
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
         val viewModel = daggerViewModel<LocationsListViewModel>(
-            factory = LocationsListComponent.init(dependenciesProvider).getViewModelFactory()
+            factory = dependenciesProvider.getViewModelFactory()
         )
         LocationsListScreen(
             viewModel = viewModel,

@@ -1,4 +1,4 @@
-package pl.mankevich.rnm.di
+package pl.mankevich.didagger
 
 import dagger.Module
 import pl.mankevich.characterdetail.di.CharacterDetailEntryModule

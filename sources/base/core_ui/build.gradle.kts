@@ -1,7 +1,6 @@
 plugins {
     id("scripts.kmp-module-convention")
     id("scripts.kmp-compose-convention")
-    id("scripts.kmp-dagger-android-convention") // TEMPORARY: androidMain Dagger shim, removed in Plan 07
     alias(libs.plugins.atomicfu)
 }
 
@@ -20,7 +19,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
         androidMain.dependencies {
-            // TEMPORARY shim (removed Plan 07): navigation SPI + Dagger ViewModel factory + image fetcher.
+            // androidMain shim (navigation SPI + image fetcher; Dagger moved to di_dagger in 07a, nav SPI moves to commonMain in 07b)
             implementation(libs.androidx.navigation.compose)       // FeatureEntry / entries / NavHostControllerExt
             implementation(libs.lifecycle.viewmodel.compose.mp)    // daggerViewModel: viewModel{} + createSavedStateHandle
             implementation(libs.coil.kt.network.okhttp)            // legacy Android image fetcher (was applyCoil())

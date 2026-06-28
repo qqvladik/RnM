@@ -1,17 +1,24 @@
-package pl.mankevich.rnm.di
+package pl.mankevich.didagger
 
 import android.app.Application
 import android.content.Context
 import dagger.Component
+import pl.mankevich.characterdetail.di.CharacterDetailViewModelModule
+import pl.mankevich.characterslist.di.CharactersListViewModelModule
 import pl.mankevich.core.di.AndroidDependenciesComponent
 import pl.mankevich.core.di.AndroidDependenciesProvider
 import pl.mankevich.core.di.FeatureScope
+import pl.mankevich.coreui.viewmodel.di.ViewModelFactoryModule
 import pl.mankevich.data.di.DataComponent
+import pl.mankevich.databaseroom.di.StorageRoomComponent
 import pl.mankevich.dependencies.DependenciesProvider
 import pl.mankevich.domain.di.DomainComponent
 import pl.mankevich.domainapi.di.DomainProvider
+import pl.mankevich.episodedetail.di.EpisodeDetailViewModelModule
+import pl.mankevich.episodeslist.di.EpisodesListViewModelModule
+import pl.mankevich.locationdetail.di.LocationDetailViewModelModule
+import pl.mankevich.locationslist.di.LocationsListViewModelModule
 import pl.mankevich.remoteretrofit.di.NetworkRetrofitComponent
-import pl.mankevich.databaseroom.di.StorageRoomComponent
 
 @FeatureScope
 @Component(
@@ -19,7 +26,16 @@ import pl.mankevich.databaseroom.di.StorageRoomComponent
         AndroidDependenciesProvider::class,
         DomainProvider::class
     ],
-    modules = [NavigationModule::class]
+    modules = [
+        NavigationModule::class,
+        ViewModelFactoryModule::class,
+        CharactersListViewModelModule::class,
+        CharacterDetailViewModelModule::class,
+        EpisodesListViewModelModule::class,
+        EpisodeDetailViewModelModule::class,
+        LocationsListViewModelModule::class,
+        LocationDetailViewModelModule::class,
+    ]
 )
 interface AppComponent : DependenciesProvider {
 

@@ -12,7 +12,6 @@ import pl.mankevich.coreui.navigation.find
 import pl.mankevich.coreui.viewmodel.daggerViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
 import pl.mankevich.episodedetailapi.EpisodeDetailEntry
-import pl.mankevich.episodeslist.di.EpisodesListComponent
 import pl.mankevich.episodeslist.presentation.EpisodesListScreen
 import pl.mankevich.episodeslist.presentation.viewmodel.EpisodesListViewModel
 import pl.mankevich.episodeslistapi.EpisodesListEntry
@@ -30,7 +29,7 @@ class EpisodesListEntryImpl @Inject constructor() : EpisodesListEntry() {
     ) {
         val dependenciesProvider = LocalDependenciesProvider.current
         val viewModel = daggerViewModel<EpisodesListViewModel>(
-            factory = EpisodesListComponent.init(dependenciesProvider).getViewModelFactory()
+            factory = dependenciesProvider.getViewModelFactory()
         )
         EpisodesListScreen(
             viewModel = viewModel,
