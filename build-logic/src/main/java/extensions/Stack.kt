@@ -7,5 +7,5 @@ val Project.isKmpStack: Boolean
     get() = providers.gradleProperty("stack").orNull?.lowercase() == "kmp"
 
 /** Module names that exist only in one stack, so the other stack must not configure them. */
-val LEGACY_ONLY_MODULES = setOf("remote_retrofit")
+val LEGACY_ONLY_MODULES = setOf("remote_retrofit", "di_dagger")
 val KMP_ONLY_MODULES = setOf("remote_ktorfit")
