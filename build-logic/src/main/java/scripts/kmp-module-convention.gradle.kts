@@ -16,9 +16,12 @@ configure<KotlinMultiplatformExtension> {
 
     androidTarget()        // publishes the variant legacy com.android.library modules consume
     jvm("desktop")
-    iosX64()
     iosArm64()
     iosSimulatorArm64()
+
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
 
     sourceSets.apply {
         commonMain.dependencies {
@@ -31,7 +34,7 @@ configure<LibraryExtension> {
     compileSdk = 35
     // namespace must mirror the package, same rule as android-module-convention
     namespace = "pl.mankevich.${name.replace("_", "")}"
-    defaultConfig { minSdk = 21 }
+    defaultConfig { minSdk = 23 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21

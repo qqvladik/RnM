@@ -1,25 +1,25 @@
 [versions]
 activity = "1.10.1"
 androidGradlePlugin = "8.8.2"
-atomicfu = "0.25.0"
+atomicfu = "0.33.0"
 coil = "3.0.4"
-composeBom = "2025.04.01"
+composeBom = "2026.06.00"
 coreSplashscreen = "1.0.1"
 coreKtx = "1.16.0"
-dagger = "2.53.1"
-kotlin = "2.1.10"
-composeMultiplatform = "1.7.3"     # org.jetbrains.compose — must track the Kotlin/Compose-compiler matrix
-lifecycleMultiplatform = "2.8.4"   # org.jetbrains.androidx.lifecycle — pinned to the CMP 1.7.3 matrix
-navigationMultiplatform = "2.8.0-alpha10"   # org.jetbrains.androidx.navigation — pinned to the CMP 1.7.3 / lifecycle 2.8.4 matrix
+dagger = "2.60"
+kotlin = "2.2.20"
+composeMultiplatform = "1.11.1"    # org.jetbrains.compose — must track the Kotlin/Compose-compiler matrix
+lifecycleMultiplatform = "2.9.6"   # org.jetbrains.androidx.lifecycle — pinned to the CMP 1.11.1 matrix
+navigationMultiplatform = "2.9.2"  # org.jetbrains.androidx.navigation — stable; paired with CMP 1.11.1
 kotlinxSerializationJson = "1.7.3"
-ksp = "2.1.10-1.0.31"
-lifecycle = "2.8.7"
-navigation = "2.9.0-rc01"
+ksp = "2.2.20-2.0.4"
+lifecycle = "2.9.4"
+navigation = "2.9.8"
 paging = "3.3.6"
 ktor = "3.0.3"
 coroutines = "1.9.0"
-room = "2.7.1"
-sqlite = "2.5.1"                    # androidx.sqlite bundled driver — aligned with Room 2.7.1
+room = "2.8.4"
+sqlite = "2.6.2"                    # androidx.sqlite bundled driver — aligned with Room 2.8.4
 secrets = "2.0.1"
 
 # Network
@@ -42,7 +42,8 @@ androidx-compose-material3-adaptive-navigationSuite = { group = "androidx.compos
 # `androidx.compose.material3.adaptive.navigationsuite.*` package, which this artifact supplies; the
 # adaptive *core* (org.jetbrains.compose.material3.adaptive:adaptive) is dropped — nothing imports it
 # directly and it arrives transitively if the suite needs it.
-compose-material3-adaptive-navigationSuite = { group = "org.jetbrains.compose.material3", name = "material3-adaptive-navigation-suite", version.ref = "composeMultiplatform" }
+# pre-release pin — no stable `material3-adaptive-navigation-suite` exists for CMP 1.10.x/1.11.x (TECH-DEBT)
+compose-material3-adaptive-navigationSuite = { group = "org.jetbrains.compose.material3", name = "material3-adaptive-navigation-suite", version = "1.11.0-alpha07" }
 androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
