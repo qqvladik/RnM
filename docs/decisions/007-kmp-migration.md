@@ -23,7 +23,8 @@ Migrate incrementally to KMP/CMP using a **dual-stack** layout selected at confi
 
 ### 1. Target platforms
 
-`androidTarget`, `iosX64` / `iosArm64` / `iosSimulatorArm64`, and `jvm("desktop")`.
+`androidTarget`, `iosArm64` / `iosSimulatorArm64`, and `jvm("desktop")`.
+iosX64 (Intel iOS simulator) was removed in Plan CMP-1.11 — Kotlin/CMP 1.11.0 dropped the `iosX64` target upstream. Apple-silicon simulators use `iosSimulatorArm64`; real devices use `iosArm64`.
 Web (wasm) is **out of scope** (it would force `expect/actual` around `Dispatchers.IO`,
 SQLite/Room, and the OkHttp engine).
 
@@ -108,6 +109,7 @@ Launcher icons, `themes.xml`, splash stay per-platform.
 - The `app` module becomes a shared `composeApp` (root `@Composable App()`) plus thin per-platform
   launchers (Android `MainActivity`, iOS `MainViewController`, Desktop `main`), and an `iosApp`
   Xcode project.
+- **Toolchain baseline raised (CMP-1.11 plan, 2026-06-28):** Kotlin 2.1.10→2.2.20 (KSP2), Compose Multiplatform 1.7.3→1.11.1, Dagger 2.53.1→2.60, Room 2.7.1→2.8.4, lifecycle/nav on the 2.9.x line, **minSdk 21→23** (CMP 1.11.1 requires it). AGP stays 8.8.2 / compileSdk 35 (lifecycle 2.11.x — the exact CMP-1.11.1 pairing — was declined as it forces AGP 9.1.0 + compileSdk 37).
 - Every existing convention plugin is Android-bound and is **supplemented** (not replaced) by KMP
   conventions so legacy modules keep compiling. See the companion docs:
   - `docs/kmp/per-module-checklist.md` — per-module source-set & seam checklist.
