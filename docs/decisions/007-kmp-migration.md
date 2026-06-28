@@ -136,3 +136,30 @@ Launcher icons, `themes.xml`, splash stay per-platform.
 - Whether Desktop ships as a product or stays a CI smoke target only.
 - ViewModel-factory ownership after centralisation (one root `ViewModelFactory` vs. per-feature) —
   see checklist `core_ui` row.
+- **Re-decentralising DI wiring into the feature modules (restore the ADR [005](005-navigation.md)
+  shape).** §3 centralised all wiring into `di_dagger`/`di_kotlininject` *only* for the
+  coexistence period, and commits to pushing it back per-feature once `stack=legacy` retires. The
+  open decisions on *how/when*:
+  - **kmp stack — do it via anvil at Plan 07d, not after.** kotlin-inject-anvil's
+    `@ContributesBinding`/`@ContributesTo`/(`@ContributesSubcomponent`) let each feature module
+    declare its own bindings and a root `@MergeComponent(AppScope::class)` auto-collect them at
+    compile time — no central module enumerating features, so a feature dev touches only their own
+    module. **Design `di_kotlininject` decentralised from day one** rather than mirroring
+    `di_dagger`'s centralised shape; building centralised then refactoring is the wasteful path.
+  - **legacy stack — leave `di_dagger` centralised.** Plain Dagger 2 has no cross-module
+    contribution mechanism, so decentralising it means re-introducing the per-feature
+    `@Subcomponent`s Plan 07a deleted, on a module slated for deletion at legacy retirement —
+    throwaway work. Do not.
+  - **Module shape (kmp end-state):** 2 modules/feature — `:<f>_api` (commonMain SPI) +
+    `:<f>` (impl with anvil annotations). A 3rd per-feature `:<f>_di` module is only justified if
+    we want to preserve §3's "impls don't know DI exists" principle (see tension below). A
+    4-module-per-feature split is not worth the module-proliferation cost (config time +
+    convention-plugin boilerplate × every module). Gradle names stay flat (see
+    [002](002-module-architecture.md)); group by directory under `sources/feature/<f>/{api,impl}`.
+  - **Tension to resolve at 07d:** anvil's `@ContributesBinding` is a DI annotation living *in the
+    impl module*, which trades away §3's "impl modules don't know a DI framework exists" rule.
+    Either accept that for the kmp stack (annotations in `:<f>`), or pay for a per-feature `:<f>_di`
+    module to keep impls annotation-free. Decide explicitly when writing the 07d plan.
+  - **Timing:** the live graph is only fully decentralised *after* the default flips to `kmp` and
+    `di_dagger` is deleted (post-Plan 08+); until then both stacks coexist and decentralising now
+    would force maintaining it across two DI frameworks at once.
