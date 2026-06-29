@@ -1,7 +1,7 @@
 package pl.mankevich.episodedetail.di
 
-import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.multibindings.IntoMap
 import pl.mankevich.core.di.FeatureScope
 import pl.mankevich.coreui.di.FeatureEntryKey
@@ -10,11 +10,11 @@ import pl.mankevich.episodedetail.EpisodeDetailEntryImpl
 import pl.mankevich.episodedetailapi.EpisodeDetailEntry
 
 @Module
-interface EpisodeDetailEntryModule {
+object EpisodeDetailEntryModule {
 
-    @Binds
+    @Provides
     @FeatureScope
     @IntoMap
     @FeatureEntryKey(EpisodeDetailEntry::class)
-    fun episodeDetailEntry(entry: EpisodeDetailEntryImpl): FeatureEntry<*>
+    fun provideEpisodeDetailEntry(): FeatureEntry<*> = EpisodeDetailEntryImpl()
 }

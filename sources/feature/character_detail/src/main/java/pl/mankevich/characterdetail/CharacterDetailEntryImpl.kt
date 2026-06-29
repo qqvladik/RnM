@@ -16,9 +16,8 @@ import pl.mankevich.coreui.viewmodel.rememberFeatureViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
 import pl.mankevich.episodedetailapi.EpisodeDetailEntry
 import pl.mankevich.locationdetailapi.LocationDetailEntry
-import javax.inject.Inject
 
-class CharacterDetailEntryImpl @Inject constructor() : CharacterDetailEntry() {
+class CharacterDetailEntryImpl : CharacterDetailEntry() {
 
     @Composable
     override fun AnimatedComposable(

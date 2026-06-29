@@ -3,34 +3,26 @@ package pl.mankevich.episodeslist.presentation.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import pl.mankevich.coreui.mvi.Transform
-import pl.mankevich.coreui.viewmodel.ViewModelAssistedFactory
 import pl.mankevich.domainapi.usecase.LoadEpisodesListUseCase
 import pl.mankevich.episodeslist.getEpisodeFilter
 import pl.mankevich.model.EpisodeFilter
 
 private const val QUERY_INPUT_DELAY_MILLIS = 500L
 
-class EpisodesListViewModel
-@AssistedInject constructor(
-    @Assisted private val savedStateHandle: SavedStateHandle,
+class EpisodesListViewModel(
+    private val savedStateHandle: SavedStateHandle,
     private val loadEpisodesListUseCase: LoadEpisodesListUseCase,
 ) : EpisodesListMviViewModel(
     initialStateWithEffects = EpisodesListStateWithEffects(
         state = EpisodesListState(),
     )
 ) {
-    @AssistedFactory
-    interface Factory : ViewModelAssistedFactory<EpisodesListViewModel>
-
     private val currentState: EpisodesListState
         get() = stateWithEffects.value.state
 

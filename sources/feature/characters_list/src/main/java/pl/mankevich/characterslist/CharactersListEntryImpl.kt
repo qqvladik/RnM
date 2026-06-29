@@ -15,9 +15,8 @@ import pl.mankevich.coreui.navigation.find
 import pl.mankevich.coreui.viewmodel.rememberFeatureViewModel
 import pl.mankevich.dependencies.LocalDependenciesProvider
 import pl.mankevich.model.CharacterFilter
-import javax.inject.Inject
 
-class CharactersListEntryImpl @Inject constructor() : CharactersListEntry() {
+class CharactersListEntryImpl : CharactersListEntry() {
 
     @Composable
     override fun AnimatedComposable(

@@ -15,9 +15,8 @@ import pl.mankevich.locationdetail.presentation.viewmodel.LocationDetailViewMode
 import pl.mankevich.locationdetailapi.LocationDetailEntry
 import pl.mankevich.locationdetailapi.LocationDetailRoute
 import pl.mankevich.locationslistapi.LocationsListEntry
-import javax.inject.Inject
 
-class LocationDetailEntryImpl @Inject constructor() : LocationDetailEntry() {
+class LocationDetailEntryImpl : LocationDetailEntry() {
 
     @Composable
     override fun AnimatedComposable(

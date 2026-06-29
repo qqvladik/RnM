@@ -17,9 +17,8 @@ import pl.mankevich.episodeslist.presentation.viewmodel.EpisodesListViewModel
 import pl.mankevich.episodeslistapi.EpisodesListEntry
 import pl.mankevich.episodeslistapi.EpisodesListRoute
 import pl.mankevich.model.EpisodeFilter
-import javax.inject.Inject
 
-class EpisodesListEntryImpl @Inject constructor() : EpisodesListEntry() {
+class EpisodesListEntryImpl : EpisodesListEntry() {
 
     @Composable
     override fun AnimatedComposable(

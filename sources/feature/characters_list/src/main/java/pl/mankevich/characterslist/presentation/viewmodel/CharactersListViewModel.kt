@@ -3,9 +3,6 @@ package pl.mankevich.characterslist.presentation.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -13,24 +10,19 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import pl.mankevich.characterslist.getCharacterFilter
 import pl.mankevich.coreui.mvi.Transform
-import pl.mankevich.coreui.viewmodel.ViewModelAssistedFactory
 import pl.mankevich.domainapi.usecase.LoadCharactersListUseCase
 import pl.mankevich.model.CharacterFilter
 
 private const val QUERY_INPUT_DELAY_MILLIS = 500L
 
-class CharactersListViewModel
-@AssistedInject constructor(
-    @Assisted private val savedStateHandle: SavedStateHandle,
+class CharactersListViewModel(
+    private val savedStateHandle: SavedStateHandle,
     private val loadCharactersListUseCase: LoadCharactersListUseCase,
 ) : CharactersListMviViewModel(
     initialStateWithEffects = CharactersListStateWithEffects(
         state = CharactersListState()
     )
 ) {
-    @AssistedFactory
-    interface Factory : ViewModelAssistedFactory<CharactersListViewModel>
-
     private val currentState: CharactersListState
         get() = stateWithEffects.value.state
 

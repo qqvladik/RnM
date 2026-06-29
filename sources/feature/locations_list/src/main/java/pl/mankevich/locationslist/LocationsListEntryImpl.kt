@@ -15,9 +15,8 @@ import pl.mankevich.locationslist.presentation.viewmodel.LocationsListViewModel
 import pl.mankevich.locationslistapi.LocationsListEntry
 import pl.mankevich.locationslistapi.LocationsListRoute
 import pl.mankevich.model.LocationFilter
-import javax.inject.Inject
 
-class LocationsListEntryImpl @Inject constructor() : LocationsListEntry() {
+class LocationsListEntryImpl : LocationsListEntry() {
 
     @Composable
     override fun AnimatedComposable(

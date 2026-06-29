@@ -1,17 +1,26 @@
 package pl.mankevich.characterslist.di
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.multibindings.IntoMap
 import pl.mankevich.characterslist.presentation.viewmodel.CharactersListViewModel
 import pl.mankevich.coreui.viewmodel.ViewModelAssistedFactory
 import pl.mankevich.coreui.viewmodel.di.ViewModelAssistedFactoryKey
+import pl.mankevich.domainapi.usecase.LoadCharactersListUseCase
 
 @Module
-interface CharactersListViewModelModule {
+object CharactersListViewModelModule {
 
-    @Binds
-    @[IntoMap ViewModelAssistedFactoryKey(CharactersListViewModel::class)]
-    fun bindsCharactersListViewModelFactory(factory: CharactersListViewModel.Factory): ViewModelAssistedFactory<out ViewModel>
+    @Provides
+    @IntoMap
+    @ViewModelAssistedFactoryKey(CharactersListViewModel::class)
+    fun provideCharactersListViewModelFactory(
+        loadCharactersListUseCase: LoadCharactersListUseCase,
+    ): ViewModelAssistedFactory<out ViewModel> =
+        object : ViewModelAssistedFactory<CharactersListViewModel> {
+            override fun create(handle: SavedStateHandle): CharactersListViewModel =
+                CharactersListViewModel(handle, loadCharactersListUseCase)
+        }
 }

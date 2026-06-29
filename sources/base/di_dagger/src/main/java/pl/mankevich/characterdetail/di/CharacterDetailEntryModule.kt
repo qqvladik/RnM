@@ -1,7 +1,7 @@
 package pl.mankevich.characterdetail.di
 
-import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.multibindings.IntoMap
 import pl.mankevich.characterdetail.CharacterDetailEntryImpl
 import pl.mankevich.characterdetailapi.CharacterDetailEntry
@@ -10,11 +10,11 @@ import pl.mankevich.coreui.di.FeatureEntryKey
 import pl.mankevich.coreui.navigation.FeatureEntry
 
 @Module
-interface CharacterDetailEntryModule {
+object CharacterDetailEntryModule {
 
-    @Binds
+    @Provides
     @FeatureScope
     @IntoMap
     @FeatureEntryKey(CharacterDetailEntry::class)
-    fun characterDetailEntry(entry: CharacterDetailEntryImpl): FeatureEntry<*>
+    fun provideCharacterDetailEntry(): FeatureEntry<*> = CharacterDetailEntryImpl()
 }

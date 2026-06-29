@@ -1,9 +1,6 @@
 package pl.mankevich.locationdetail.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -13,14 +10,12 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import pl.mankevich.coreui.mvi.Transform
-import pl.mankevich.coreui.viewmodel.ViewModelAssistedFactory
 import pl.mankevich.domainapi.usecase.LoadCharactersByLocationIdUseCase
 import pl.mankevich.domainapi.usecase.LoadLocationDetailUseCase
 import pl.mankevich.locationdetail.getLocationId
 
-class LocationDetailViewModel
-@AssistedInject constructor(
-    @Assisted private val savedStateHandle: SavedStateHandle,
+class LocationDetailViewModel(
+    private val savedStateHandle: SavedStateHandle,
     private val loadLocationDetailUseCase: LoadLocationDetailUseCase,
     private val loadCharactersByLocationIdUseCase: LoadCharactersByLocationIdUseCase,
 ) : LocationDetailMviViewModel(
@@ -28,9 +23,6 @@ class LocationDetailViewModel
         state = LocationDetailState(),
     )
 ) {
-
-    @AssistedFactory
-    interface Factory : ViewModelAssistedFactory<LocationDetailViewModel>
 
     val locationId = savedStateHandle.getLocationId()
 

@@ -1,9 +1,6 @@
 package pl.mankevich.episodedetail.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -13,14 +10,12 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import pl.mankevich.coreui.mvi.Transform
-import pl.mankevich.coreui.viewmodel.ViewModelAssistedFactory
 import pl.mankevich.domainapi.usecase.LoadCharactersByEpisodeIdUseCase
 import pl.mankevich.domainapi.usecase.LoadEpisodeDetailUseCase
 import pl.mankevich.episodedetail.getEpisodeId
 
-class EpisodeDetailViewModel
-@AssistedInject constructor(
-    @Assisted private val savedStateHandle: SavedStateHandle,
+class EpisodeDetailViewModel(
+    private val savedStateHandle: SavedStateHandle,
     private val loadEpisodeDetailUseCase: LoadEpisodeDetailUseCase,
     private val loadCharactersByEpisodeIdUseCase: LoadCharactersByEpisodeIdUseCase,
 ) : EpisodeDetailMviViewModel(
@@ -28,9 +23,6 @@ class EpisodeDetailViewModel
         state = EpisodeDetailState(),
     )
 ) {
-
-    @AssistedFactory
-    interface Factory : ViewModelAssistedFactory<EpisodeDetailViewModel>
 
     val episodeId = savedStateHandle.getEpisodeId()
 
