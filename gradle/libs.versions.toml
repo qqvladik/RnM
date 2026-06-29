@@ -54,9 +54,8 @@ lifecycle-viewmodel-mp = { group = "org.jetbrains.androidx.lifecycle", name = "l
 lifecycle-viewmodel-compose-mp = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycleMultiplatform" }
 lifecycle-runtime-compose-mp = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleMultiplatform" }
 
-# Multiplatform navigation (JetBrains). Same androidx.navigation.* package as Google's navigation-compose,
-# so it is a drop-in on the Android target and adds iOS/desktop. Replaces androidx-navigation-compose
-# (the pinned 2.9.0-rc01, TECH-DEBT #5) in Plan 07b. Version must track the CMP matrix.
+# Multiplatform navigation (JetBrains) — sole navigation artifact. Uses the same androidx.navigation.*
+# package on Android (drop-in) and extends to iOS/desktop. Version must track the CMP matrix.
 navigation-compose-mp = { group = "org.jetbrains.androidx.navigation", name = "navigation-compose", version.ref = "navigationMultiplatform" }
 
 androidx-lifecycle-runtimeCompose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }

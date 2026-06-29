@@ -8,6 +8,7 @@ import pl.mankevich.characterslist.di.CharactersListViewModelModule
 import pl.mankevich.core.di.AndroidDependenciesComponent
 import pl.mankevich.core.di.AndroidDependenciesProvider
 import pl.mankevich.core.di.FeatureScope
+import pl.mankevich.coreui.navigation.FeatureEntriesModule
 import pl.mankevich.coreui.viewmodel.di.ViewModelFactoryModule
 import pl.mankevich.data.di.DataComponent
 import pl.mankevich.databaseroom.di.StorageRoomComponent
@@ -18,7 +19,6 @@ import pl.mankevich.episodedetail.di.EpisodeDetailViewModelModule
 import pl.mankevich.episodeslist.di.EpisodesListViewModelModule
 import pl.mankevich.locationdetail.di.LocationDetailViewModelModule
 import pl.mankevich.locationslist.di.LocationsListViewModelModule
-import pl.mankevich.coreui.navigation.FeatureEntriesModule
 import pl.mankevich.remoteretrofit.di.NetworkRetrofitComponent
 
 @FeatureScope
