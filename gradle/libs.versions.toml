@@ -14,7 +14,6 @@ navigationMultiplatform = "2.9.2"  # org.jetbrains.androidx.navigation — stabl
 kotlinxSerializationJson = "1.7.3"
 ksp = "2.2.20-2.0.4"
 lifecycle = "2.9.4"
-navigation = "2.9.8"
 paging = "3.3.6"
 ktor = "3.0.3"
 coroutines = "1.9.0"
@@ -48,8 +47,6 @@ androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
-androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
-
 # Multiplatform lifecycle (JetBrains) — the common ViewModel/viewModelScope + collectAsStateWithLifecycle.
 # On Android these resolve to / align with androidx.lifecycle, so they coexist with the legacy app's
 # androidx.lifecycle (proven by the :app:assembleDebug gate). Versions must track the CMP matrix.
