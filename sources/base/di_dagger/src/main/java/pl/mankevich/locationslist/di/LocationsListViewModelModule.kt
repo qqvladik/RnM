@@ -7,8 +7,8 @@ import dagger.Provides
 import dagger.multibindings.IntoMap
 import pl.mankevich.coreui.viewmodel.ViewModelAssistedFactory
 import pl.mankevich.coreui.viewmodel.di.ViewModelAssistedFactoryKey
-import pl.mankevich.locationslist.presentation.viewmodel.LocationsListViewModel
 import pl.mankevich.domainapi.usecase.LoadLocationsListUseCase
+import pl.mankevich.locationslist.presentation.viewmodel.LocationsListViewModel
 
 @Module
 object LocationsListViewModelModule {

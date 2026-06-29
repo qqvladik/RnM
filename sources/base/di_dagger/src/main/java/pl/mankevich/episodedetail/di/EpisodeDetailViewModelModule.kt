@@ -7,9 +7,9 @@ import dagger.Provides
 import dagger.multibindings.IntoMap
 import pl.mankevich.coreui.viewmodel.ViewModelAssistedFactory
 import pl.mankevich.coreui.viewmodel.di.ViewModelAssistedFactoryKey
-import pl.mankevich.episodedetail.presentation.viewmodel.EpisodeDetailViewModel
 import pl.mankevich.domainapi.usecase.LoadCharactersByEpisodeIdUseCase
 import pl.mankevich.domainapi.usecase.LoadEpisodeDetailUseCase
+import pl.mankevich.episodedetail.presentation.viewmodel.EpisodeDetailViewModel
 
 @Module
 object EpisodeDetailViewModelModule {

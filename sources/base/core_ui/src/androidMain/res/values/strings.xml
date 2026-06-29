@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Kept for the legacy list features (characters_list/episodes_list/locations_list); the CMP copy lives in commonMain/composeResources. Remove once those features migrate to commonMain (follow-up paging-compose plan) to avoid drift. -->
     <string name="offline_mode_warning">⚠️ Offline mode. Refresh for updates.</string>
 </resources>
