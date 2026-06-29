@@ -1,3 +1,5 @@
+@file:OptIn(kotlin.experimental.ExperimentalNativeApi::class)
+
 package pl.mankevich.databaseapi.dao
 
 import kotlin.native.ref.WeakReference
