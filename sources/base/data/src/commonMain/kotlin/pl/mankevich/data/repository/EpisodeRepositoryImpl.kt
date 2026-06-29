@@ -55,7 +55,7 @@ class EpisodeRepositoryImpl(
                 maxSize = 200
             ),
             remoteMediator = episodeRemoteMediatorCreator.create(isOnline, episodeFilter),
-            pagingSourceFactory = episodePagingSourceFactory,
+            pagingSourceFactory = { episodePagingSourceFactory() },
         )
 
         return EpisodesResultDto(

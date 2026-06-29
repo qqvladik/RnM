@@ -50,7 +50,7 @@ class LocationRepositoryImpl(
                 maxSize = 200
             ),
             remoteMediator = locationRemoteMediatorCreator.create(isOnline, locationFilter),
-            pagingSourceFactory = locationPagingSourceFactory,
+            pagingSourceFactory = { locationPagingSourceFactory() },
         )
 
         return LocationsResultDto(

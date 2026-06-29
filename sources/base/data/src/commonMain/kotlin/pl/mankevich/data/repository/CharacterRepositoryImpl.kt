@@ -55,7 +55,7 @@ class CharacterRepositoryImpl(
                 maxSize = 200
             ),
             remoteMediator = characterRemoteMediatorCreator.create(isOnline, characterFilter),
-            pagingSourceFactory = characterPagingSourceFactory,
+            pagingSourceFactory = { characterPagingSourceFactory() },
         )
 
         return CharactersResultDto(
