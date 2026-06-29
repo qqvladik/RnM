@@ -47,14 +47,15 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import pl.mankevich.coreui.R
+import pl.mankevich.coreui.resources.Res
+import pl.mankevich.coreui.resources.offline_mode_warning
 import pl.mankevich.coreui.ui.CharacterCard
 import pl.mankevich.coreui.ui.CharacterCardPlaceholder
 import pl.mankevich.coreui.ui.Detail
@@ -145,7 +146,7 @@ fun EpisodeDetailView(
     val isLoading = state.isOnline == null && state.episodeError == null
 
     val snackbarHostState = remember { SnackbarHostState() }
-    val offlineModeWarning = stringResource(id = R.string.offline_mode_warning)
+    val offlineModeWarning = stringResource(Res.string.offline_mode_warning)
     LaunchedEffect(isOffline, state.episodeError) {
         if (isOffline && state.episodeError == null) {
             snackbarHostState.showSnackbar(

@@ -4,6 +4,13 @@ plugins {
     alias(libs.plugins.atomicfu)
 }
 
+// Deterministic package for the generated resource accessor, so commonMain imports `Res` by a fixed path.
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "pl.mankevich.coreui.resources"
+    generateResClass = always
+}
+
 kotlin {
     sourceSets {
         commonMain.dependencies {
