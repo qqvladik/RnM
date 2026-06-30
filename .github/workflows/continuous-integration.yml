@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, develop ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, develop ]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -27,6 +27,14 @@ jobs:
 
       - name: Grant execute permission to gradlew
         run: chmod +x ./gradlew
+
+      # Compile every module's commonMain + iosMain Kotlin metadata. The Android-leaf
+      # tasks below resolve JVM/Android-only symbols, so they pass even when shared code
+      # references an API absent from common or Native targets. This step is the only
+      # gate that catches common-/iOS-only breaks (klib metadata compiles on Linux — no
+      # macOS needed); without it such breaks sit latent on develop. See plan 07c-list.
+      - name: Verify KMP metadata (common + iOS) compiles
+        run: ./gradlew compileCommonMainKotlinMetadata compileIosMainKotlinMetadata
 
       - name: Build project
         run: ./gradlew app:build
