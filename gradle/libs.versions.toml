@@ -13,6 +13,7 @@ lifecycleMultiplatform = "2.9.6"   # org.jetbrains.androidx.lifecycle — pinned
 navigationMultiplatform = "2.9.2"  # org.jetbrains.androidx.navigation — stable; paired with CMP 1.11.1
 kotlinxSerializationJson = "1.7.3"
 ksp = "2.2.20-2.0.4"
+kotlinInject = "0.9.0"   # me.tatarka.inject — latest; built against Kotlin 2.2.20 / KSP2 (repo toolchain). Plan named 0.7.2 (spike-era 2.1.10); bumped per pre-flight.
 lifecycle = "2.9.4"
 paging = "3.4.2"   # first stable androidx.paging line with KMP paging-compose (commonMain/iOS/desktop); see plan 07c-list
 ktor = "3.0.3"
@@ -77,6 +78,9 @@ coil-kt-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okht
 
 dagger-core = { group = "com.google.dagger", name = "dagger", version.ref = "dagger" }
 dagger-compiler = { group = "com.google.dagger", name = "dagger-compiler", version.ref = "dagger" }
+
+kotlinInject-runtime = { module = "me.tatarka.inject:kotlin-inject-runtime", version.ref = "kotlinInject" }
+kotlinInject-compiler = { module = "me.tatarka.inject:kotlin-inject-compiler-ksp", version.ref = "kotlinInject" }
 
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }

@@ -17,7 +17,7 @@ rootProject.name = "RnM"
 include(":app")
 
 val stack = providers.gradleProperty("stack").orNull?.lowercase() ?: "legacy"
-val skipModules = if (stack == "kmp") setOf("remote_retrofit", "di_dagger") else setOf("remote_ktorfit")
+val skipModules = if (stack == "kmp") setOf("remote_retrofit", "di_dagger") else setOf("remote_ktorfit", "di_kotlininject")
 
 file("${rootProject.projectDir}/sources").listFiles()?.filter { it.isDirectory }
     ?.forEach { source ->
