@@ -14,7 +14,6 @@ dependencies {
     add("commonMainImplementation", libs.kotlinInject.runtime)
     add("kspAndroid", libs.kotlinInject.compiler)
     add("kspDesktop", libs.kotlinInject.compiler)
-    add("kspIosX64", libs.kotlinInject.compiler)
     add("kspIosArm64", libs.kotlinInject.compiler)
     add("kspIosSimulatorArm64", libs.kotlinInject.compiler)
 }
