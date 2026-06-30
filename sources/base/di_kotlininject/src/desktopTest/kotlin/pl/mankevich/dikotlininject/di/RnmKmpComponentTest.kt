@@ -14,7 +14,7 @@ class RnmKmpComponentTest {
         val component = RnmKmpComponent::class.create(PlatformContext())
 
         val entries = component.featureEntries
-        assertEquals(1, entries.size)                                  // only characters_list wired in Task 3
+        assertEquals(6, entries.size)                                  // all six features wired in Task 5
         assertTrue(CharactersListEntry::class in entries.keys)
         assertTrue(component.getViewModelFactory() is KotlinInjectViewModelFactory)
     }
