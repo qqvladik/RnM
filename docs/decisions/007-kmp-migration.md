@@ -130,6 +130,7 @@ Launcher icons, `themes.xml`, splash stay per-platform.
 - The `removal of Dagger annotations from impls` (flagged for later discussion) is **decided here**
   as the DI-agnostic-impls direction (§3); revisit only the relocation granularity (centralised
   `di_*` modules now vs. anvil-decentralised later).
+- Plan 07 (a–d, 2026-06-27) delivered both wiring modules: `di_dagger` (legacy, centralised) and `di_kotlininject` (kmp, single `@AppScope` component — anvil decentralisation deferred to post-legacy-retirement per §3). The kmp DI graph desktop-compiles and passes a runtime smoke; it is wired into an app entry at Plan 08.
 
 ## Open questions
 
