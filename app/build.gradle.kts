@@ -1,20 +1,22 @@
 plugins {
-    id("scripts.application-convention")
-    id("scripts.compose-ui-convention")
-    id("scripts.dagger-convention")
+    id("scripts.kmp-application-convention")
     alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
-    compilerOptions.freeCompilerArgs = listOf(
-        "-opt-in=androidx.compose.animation.ExperimentalSharedTransitionApi",
+    compilerOptions.freeCompilerArgs.add(
+        "-opt-in=androidx.compose.animation.ExperimentalSharedTransitionApi"
     )
-}
 
-dependencies {
-    implementation(libs.androidx.core.splashscreen)
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.navigation.compose.mp)
+            implementation(libs.kotlinx.serialization.json)
+        }
 
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.navigation.compose.mp)
-    implementation(libs.kotlinx.serialization.json)
+        androidMain.dependencies {
+            implementation(libs.androidx.core.splashscreen)
+            implementation(libs.androidx.activity.compose)
+        }
+    }
 }
