@@ -4,10 +4,8 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingSource.LoadParams.Append
 import androidx.paging.PagingSource.LoadParams.Prepend
 import androidx.paging.PagingSource.LoadParams.Refresh
-import androidx.paging.PagingSourceFactory
 import androidx.paging.PagingState
-
-typealias PagingSourceFactory<Value> = PagingSourceFactory<Int, Value>
+import pl.mankevich.core.util.Logger
 
 abstract class PagingSource<Value : Any> : PagingSource<Int, Value>() {
 
@@ -38,7 +36,7 @@ abstract class PagingSource<Value : Any> : PagingSource<Int, Value>() {
                 )
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Logger.warn("PagingSource", "load: $e")
             LoadResult.Error(e)
         }
     }

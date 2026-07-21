@@ -3,6 +3,7 @@ package pl.mankevich.data.paging.character
 import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
+import pl.mankevich.core.util.Logger
 import pl.mankevich.data.mapper.mapToCharacterDto
 import pl.mankevich.data.mapper.mapToEntity
 import pl.mankevich.data.mapper.mapToQuery
@@ -76,7 +77,7 @@ class CharacterRemoteMediator(
             }
             MediatorResult.Success(endOfPaginationReached = responseInfo.next == null)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Logger.warn("CharacterRemoteMediator", "load: $e")
             return MediatorResult.Error(e)
         }
     }

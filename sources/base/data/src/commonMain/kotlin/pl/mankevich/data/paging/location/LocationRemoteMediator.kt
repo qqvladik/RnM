@@ -3,9 +3,9 @@ package pl.mankevich.data.paging.location
 import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
-import androidx.paging.RemoteMediator.MediatorResult
-import pl.mankevich.data.mapper.mapToLocationDto
+import pl.mankevich.core.util.Logger
 import pl.mankevich.data.mapper.mapToEntity
+import pl.mankevich.data.mapper.mapToLocationDto
 import pl.mankevich.data.mapper.mapToQuery
 import pl.mankevich.databaseapi.dao.LocationDao
 import pl.mankevich.databaseapi.dao.RelationsDao
@@ -77,7 +77,7 @@ class LocationRemoteMediator(
             }
             MediatorResult.Success(endOfPaginationReached = responseInfo.next == null)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Logger.warn("LocationRemoteMediator", "load: $e")
             return MediatorResult.Error(e)
         }
     }
