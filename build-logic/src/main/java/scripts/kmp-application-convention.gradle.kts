@@ -16,9 +16,13 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 // The multiplatform replacement for `application-convention` (Plan 08). `app` is a KMP module whose
 // android target is the ONLY target the legacy stack knows about: the legacy stack is Android-only by
 // design (Dagger + Retrofit have no desktop/iOS story), so `jvm("desktop")` and the iOS targets are
-// declared only under `-Pstack=kmp`. No source file moves in this task: `src/main` is re-pinned as the
-// android target's source root (see the `androidMain` srcDir and the `android { sourceSets }` block),
-// so the legacy sources keep compiling from where they already live.
+// declared only under `-Pstack=kmp`.
+//
+// Source layout is the androidSourceSetLayoutV2 default, with no overrides: shared UI in
+// `src/commonMain/kotlin`, manifest + res in `src/androidMain` (Plan 08 Task 2). AGP additionally
+// keeps compiling its own `src/main/java` — that is AGP's default java srcDir and layout v2 re-roots
+// only manifest/res/assets/resources, never java/kotlin — which is where `MainActivity`/`MainApp`
+// still live until Task 3 moves them.
 //
 // Applied INSTEAD OF `application-convention` + `android-convention` + `compose-ui-convention`:
 // `android-convention` applies `org.jetbrains.kotlin.android`, which cannot coexist with
@@ -62,10 +66,6 @@ configure<KotlinMultiplatformExtension> {
         }
 
         androidMain.configure {
-            // KGP's androidSourceSetLayoutV2 re-roots the android target at `src/androidMain`, so the
-            // existing `src/main/java` would silently stop being compiled. Keep it registered: the
-            // Android entry point + manifest + res stay in `src/main` (see the `android { }` block).
-            kotlin.srcDir("src/main/java")
             // Stack-selected extra srcDir on androidMain (NOT a Kotlin source set of its own, and not a
             // Gradle variant): the two stacks need different Android entry points. The directory is
             // populated in Task 3; an absent srcDir is harmless.
@@ -126,14 +126,8 @@ android {
 
     lint { disable += "EmptyNavDeepLink" }
 
-    // androidSourceSetLayoutV2 points AGP's `main` source set at `src/androidMain`. This app keeps its
-    // manifest/res/assets in `src/main` (no source moves in Plan 08 Task 1), so pin them back.
-    sourceSets.getByName("main") {
-        manifest.srcFile("src/main/AndroidManifest.xml")
-        res.setSrcDirs(listOf("src/main/res"))
-        resources.setSrcDirs(listOf("src/main/resources"))
-        assets.setSrcDirs(listOf("src/main/assets"))
-    }
+    // No `sourceSets { }` override: androidSourceSetLayoutV2 points AGP's `main` source set at
+    // `src/androidMain`, which is exactly where the manifest and res now live (Plan 08 Task 2).
 }
 
 // packaging excludes + vectorDrawables + buildFeatures.compose, as `compose-ui-convention` did.
