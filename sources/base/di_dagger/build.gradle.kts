@@ -28,5 +28,5 @@ dependencies {
     implementation(project(":location_detail"))
 
     implementation(libs.lifecycle.viewmodel.mp)   // DaggerViewModelFactory: ViewModel + SavedStateHandle
-    implementation(libs.androidx.room.ktx)         // RoomModule: Room.databaseBuilder + withTransaction
+    implementation(libs.androidx.room.runtime)     // RoomModule: Room.databaseBuilder + useWriterConnection (driver-based transactions)
 }

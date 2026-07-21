@@ -2,7 +2,8 @@ package pl.mankevich.databaseroom.di
 
 import android.content.Context
 import androidx.room.Room
-import androidx.room.withTransaction
+import androidx.room.immediateTransaction
+import androidx.room.useWriterConnection
 import dagger.Module
 import dagger.Provides
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,8 @@ class RoomModule {
     fun provideTransaction(rnmDatabase: RnmDatabase): Transaction =
         object : Transaction {
             override suspend fun <R> invoke(block: suspend () -> R): R =
-                rnmDatabase.withTransaction(block)
+                rnmDatabase.useWriterConnection { transactor ->
+                    transactor.immediateTransaction { block() }
+                }
         }
 }
