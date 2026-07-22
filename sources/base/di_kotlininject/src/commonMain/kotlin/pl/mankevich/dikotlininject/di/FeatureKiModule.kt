@@ -139,12 +139,27 @@ interface FeatureKiModule {
 
     // ---- aggregates exposed to the app via DependenciesProvider ----
 
+    // Both aggregates are @AppScope. They are read from composables — `featureEntries` in
+    // Navigation() and `getViewModelFactory()` in every *EntryImpl — so an unscoped provider would
+    // rebuild the whole map (6 EntryImpls / 6 assisted factories + their 9 use cases) on every
+    // recomposition, and hand NavHost a new FeatureEntries identity each time.
+    //
+    // Nothing here is per-screen state: the six EntryImpls are stateless no-arg objects, and the
+    // assisted factories only close over use cases (themselves stateless wrappers over the
+    // @AppScope repositories). ViewModel freshness is NOT affected — it comes from
+    // `rememberFeatureViewModel`'s `viewModel { }`, which is keyed on the NavBackStackEntry's
+    // ViewModelStore, so each nav entry still gets its own instance from this shared factory.
+    //
+    // Matches di_dagger, where both are @FeatureScope on the app-lifetime AppComponent.
+
     @Provides
+    @AppScope
     fun provideFeatureEntries(
         entries: Map<KClass<out FeatureEntry<*>>, FeatureEntry<*>>,
     ): FeatureEntries = entries
 
     @Provides
+    @AppScope
     fun provideViewModelFactory(
         factories: Map<KClass<out ViewModel>, ViewModelAssistedFactory<out ViewModel>>,
     ): ViewModelFactory = KotlinInjectViewModelFactory(factories)

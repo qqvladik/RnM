@@ -23,6 +23,12 @@ import pl.mankevich.domainapi.usecase.LoadEpisodesListUseCase
 import pl.mankevich.domainapi.usecase.LoadLocationDetailUseCase
 import pl.mankevich.domainapi.usecase.LoadLocationsListUseCase
 
+// Deliberately UNSCOPED, unlike di_dagger's @FeatureScope DomainModule. Every use case is a
+// stateless wrapper over an @AppScope repository, and the only real consumers are the six assisted
+// factories inside the now-@AppScope ViewModelFactory — so each impl is still constructed exactly
+// once, at first touch of the graph. @AppScope here would only add cache slots for no behavioural
+// change. (The DomainProvider `provideLoad…UseCase()` accessors on the component are unused API
+// surface; a direct call allocates a fresh, stateless impl, which is harmless.)
 interface DomainKiModule {
 
     @Provides

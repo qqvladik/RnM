@@ -42,6 +42,10 @@ interface StorageKiModule {
     fun relationsDao(db: RnmDatabase): RelationsDao =
         RelationsDaoImpl(db.getRelationsDao())
 
+    // @AppScope where di_dagger's RoomModule leaves this unscoped — an intentional divergence.
+    // The Transaction is a stateless closure over the @AppScope database, so one instance per
+    // process is observationally identical to one per injection point, and avoids allocating a
+    // fresh object for each of the three repositories and their paging creators.
     @Provides
     @AppScope
     fun transaction(db: RnmDatabase): Transaction = object : Transaction {
