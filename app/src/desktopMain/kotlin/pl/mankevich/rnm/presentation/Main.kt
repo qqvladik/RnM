@@ -17,11 +17,15 @@ import pl.mankevich.dikotlininject.di.create
  * The desktop [PlatformContext] actual is no-arg: the Room database path is derived from the OS
  * inside the `rnmDatabaseBuilder` desktop actual.
  */
-fun main() = application {
-    Window(
-        onCloseRequest = ::exitApplication,
-        title = "RnM",
-    ) {
-        App(RnmKmpComponent::class.create(PlatformContext()))
+fun main() {
+    val dependenciesProvider =
+        RnmKmpComponent::class.create(PlatformContext())
+    application {
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "RnM",
+        ) {
+            App(dependenciesProvider)
+        }
     }
 }
