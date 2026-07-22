@@ -23,6 +23,13 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.coil.kt.network.okhttp)        // legacy Android image fetcher (was applyCoil())
         }
+        named("desktopMain").dependencies {
+            // coil3 ships no network fetcher by default; without one every AsyncImage silently stays
+            // empty. The okhttp fetcher is JVM-capable, so desktop reuses exactly the Android one
+            // (Plan 08 Task 5 — found by actually running the desktop app: cards rendered text but no
+            // images). iOS will need coil-network-ktor instead; Plan 09 owns that.
+            implementation(libs.coil.kt.network.okhttp)
+        }
     }
     compilerOptions {
         freeCompilerArgs.addAll(

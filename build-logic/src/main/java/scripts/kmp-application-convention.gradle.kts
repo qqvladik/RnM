@@ -80,7 +80,25 @@ configure<KotlinMultiplatformExtension> {
         if (isKmpStack) {
             named("desktopMain").dependencies {
                 implementation(compose.desktop.currentOs)
+                // `Dispatchers.Main` has no JVM-desktop implementation in kotlinx-coroutines-core;
+                // the Swing/AWT one ships separately and is service-loaded at runtime. Without it the
+                // app dies on first frame with "Module with the Main dispatcher is missing" — the
+                // ViewModel/navigation layers dispatch to Main. Runtime-only concern, so it is not
+                // caught by any compile gate.
+                implementation(libs.kotlinx.coroutines.swing)
             }
+
+            // Same extra-srcDir idiom as `androidKmpMain` above. `IosEntryPoint.kt` calls
+            // `RnmKmpComponent::class.create(...)`, and kotlin-inject's `create` is a PER-TARGET KSP
+            // artifact (kotlininject-convention registers kspIosArm64 / kspIosSimulatorArm64, never
+            // kspCommonMainMetadata — spike finding #3), so it does not exist in the intermediate
+            // `iosMain` metadata compilation. Hanging one shared directory off both iOS *platform*
+            // source sets keeps that file single-copy while compiling it only where `create` exists,
+            // and leaves the composable wrapper in `src/iosMain` where
+            // `compileIosMainKotlinMetadata` still type-checks it on a non-Apple host.
+            val iosEntrySrcDir = "src/iosAppMain/kotlin"
+            named("iosArm64Main").configure { kotlin.srcDir(iosEntrySrcDir) }
+            named("iosSimulatorArm64Main").configure { kotlin.srcDir(iosEntrySrcDir) }
         }
     }
 }
