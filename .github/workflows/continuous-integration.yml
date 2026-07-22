@@ -10,6 +10,8 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Default stack (-Pstack=legacy): Dagger + Retrofit, Android-only. This is still the
+  # shipped stack, so it keeps the full build/test/APK pipeline.
   build:
 
     runs-on: ubuntu-latest
@@ -33,6 +35,11 @@ jobs:
       # references an API absent from common or Native targets. This step is the only
       # gate that catches common-/iOS-only breaks (klib metadata compiles on Linux — no
       # macOS needed); without it such breaks sit latent on develop. See plan 07c-list.
+      #
+      # NOTE: without -Pstack this covers the DEFAULT (legacy) stack only, so
+      # di_kotlininject and remote_ktorfit are not even in the build. The kmp job below
+      # repeats this gate under -Pstack=kmp — that is the hole which let a Kotlin/Native
+      # Dispatchers.IO break sit latent from Plan 07d until Plan 08.
       - name: Verify KMP metadata (common + iOS) compiles
         run: ./gradlew compileCommonMainKotlinMetadata compileIosMainKotlinMetadata
 
@@ -63,3 +70,49 @@ jobs:
         with:
           name: rnm-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+  # kmp stack (-Pstack=kmp): kotlin-inject + Ktor, Android + Desktop + iOS source sets.
+  # Not yet the default (the flip waits on iOS — Plan 09/10), but it must stay green:
+  # everything below is excluded from the `build` job's dependency graph entirely.
+  # Runs as its own job so a kmp break is attributable and never masks the legacy result.
+  kmp-stack:
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: 21
+          cache: gradle
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x ./gradlew
+
+      # The metadata gate that actually covers di_kotlininject + remote_ktorfit. The
+      # legacy job's copy of this step cannot see them: -Pstack selects the modules at
+      # configuration time.
+      - name: Verify KMP metadata (common + iOS) compiles — kmp stack
+        run: ./gradlew compileCommonMainKotlinMetadata compileIosMainKotlinMetadata -Pstack=kmp
+
+      # The only gate that RUNS (not just compiles) the kmp graph: real RnmDatabase on the
+      # bundled SQLite driver, DAO writes/reads and the transaction {} commit + rollback
+      # path, plus the FeatureEntries/ViewModelFactory scoping guard. Sub-second, no
+      # emulator, no network. A compile gate cannot catch driver/transaction regressions —
+      # see the legacy withTransaction/driver crash that compiled cleanly (fixed 760a406).
+      - name: Run kmp DI graph + database tests (desktop JVM)
+        run: ./gradlew :di_kotlininject:desktopTest -Pstack=kmp
+
+      # Android leaf of the kmp stack: proves the kotlin-inject graph, Ktor engine and the
+      # shared composeApp actually link into an APK.
+      - name: Assemble APK debug — kmp stack
+        run: ./gradlew :app:assembleDebug -Pstack=kmp
+
+      # Desktop leaf: the cheapest non-Apple check that the shared App() + JVM entry point
+      # compile. (iOS linking is Plan 09; only metadata is gated here.)
+      - name: Compile desktop app — kmp stack
+        run: ./gradlew :app:compileKotlinDesktop -Pstack=kmp
