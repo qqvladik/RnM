@@ -27,8 +27,10 @@ import pl.mankevich.domainapi.usecase.LoadLocationsListUseCase
 // stateless wrapper over an @AppScope repository, and the only real consumers are the six assisted
 // factories inside the now-@AppScope ViewModelFactory — so each impl is still constructed exactly
 // once, at first touch of the graph. @AppScope here would only add cache slots for no behavioural
-// change. (The DomainProvider `provideLoad…UseCase()` accessors on the component are unused API
-// surface; a direct call allocates a fresh, stateless impl, which is harmless.)
+// change. (The DomainProvider `provideLoad…UseCase()` accessors on the component are not dead code —
+// the generated `InjectRnmKmpComponent` calls each of them directly to build the ViewModelFactory's
+// factory map; each is still just a fresh, stateless-impl allocation, so calling it once at graph
+// construction is harmless.)
 interface DomainKiModule {
 
     @Provides

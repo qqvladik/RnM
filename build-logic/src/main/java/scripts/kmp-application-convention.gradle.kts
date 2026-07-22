@@ -19,10 +19,9 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 // declared only under `-Pstack=kmp`.
 //
 // Source layout is the androidSourceSetLayoutV2 default, with no overrides: shared UI in
-// `src/commonMain/kotlin`, manifest + res in `src/androidMain` (Plan 08 Task 2). AGP additionally
-// keeps compiling its own `src/main/java` — that is AGP's default java srcDir and layout v2 re-roots
-// only manifest/res/assets/resources, never java/kotlin — which is where `MainActivity`/`MainApp`
-// still live until Task 3 moves them.
+// `src/commonMain/kotlin`, manifest + res in `src/androidMain` (Plan 08 Task 2). There is no
+// `src/main` in this module — `MainActivity`/`MainApp` live in `src/androidMain/kotlin`, alongside
+// the manifest/res that layout v2 re-roots there.
 //
 // Applied INSTEAD OF `application-convention` + `android-convention` + `compose-ui-convention`:
 // `android-convention` applies `org.jetbrains.kotlin.android`, which cannot coexist with
@@ -67,8 +66,9 @@ configure<KotlinMultiplatformExtension> {
 
         androidMain.configure {
             // Stack-selected extra srcDir on androidMain (NOT a Kotlin source set of its own, and not a
-            // Gradle variant): the two stacks need different Android entry points. The directory is
-            // populated in Task 3; an absent srcDir is harmless.
+            // Gradle variant): the two stacks need different Android entry points. This directory holds
+            // the stack's `createDependenciesProvider` seam (`DependenciesBootstrap.kt`); an absent
+            // srcDir is harmless.
             kotlin.srcDir(if (isKmpStack) "src/androidKmpMain/kotlin" else "src/androidLegacyMain/kotlin")
         }
         androidMain.dependencies {

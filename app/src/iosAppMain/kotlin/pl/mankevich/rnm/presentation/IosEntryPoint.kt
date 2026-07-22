@@ -8,7 +8,7 @@ import pl.mankevich.dikotlininject.di.create
 /**
  * The zero-argument entry point Swift calls: `IosEntryPointKt.createMainViewController()`.
  *
- * It is the iOS twin of `androidKmpMain`'s `createDependenciesBootstrap` seam and of the desktop
+ * It is the iOS twin of `androidKmpMain`'s `createDependenciesProvider` seam and of the desktop
  * `main()` — build the kmp DI graph, hand it to the shared UI. The iOS [PlatformContext] actual is
  * no-arg; the Room database path is derived inside the `rnmDatabaseBuilder` iOS actual.
  *
