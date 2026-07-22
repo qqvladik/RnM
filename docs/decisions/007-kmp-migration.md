@@ -132,11 +132,55 @@ Launcher icons, `themes.xml`, splash stay per-platform.
   `di_*` modules now vs. anvil-decentralised later).
 - Plan 07 (a–d, 2026-06-27) delivered both wiring modules: `di_dagger` (legacy, centralised) and `di_kotlininject` (kmp, single `@AppScope` component — anvil decentralisation deferred to post-legacy-retirement per §3). The kmp DI graph desktop-compiles and passes a runtime smoke; it is wired into an app entry at Plan 08.
 
+### Plan 08 (2026-07-22) — composeApp shipped, first real run of the kmp graph
+
+- **The `app` module is now a composeApp.** `App()`, the three nested NavHosts, `TopLevelDestination`
+  and `MainRoute` live in `commonMain`; `MainActivity` is `androidMain`, the Desktop `main` is
+  `desktopMain`, and `MainViewController` is written in `iosMain`. The DI bootstrap is a
+  stack-selected seam, so the Android entry builds either `AppComponent` (`di_dagger`) or
+  `RnmKmpComponent` (`di_kotlininject`) from the same source. The Gradle module keeps the name `app`
+  (renaming the directory bought nothing and would churn every path).
+- **Both stacks produce working Android APKs**, A/B'd screen-by-screen for behavioural parity, and
+  `-Pstack=kmp` additionally produces a working Desktop app. **`-Pstack=legacy` is still the
+  default**; flipping it needs iOS green and is out of scope until Plan 10+.
+- **iOS is written, not compiled.** `iosMain`'s entry point exists and the iOS *metadata* gate is
+  green under both stacks, but no `linkDebugFrameworkIos*` has ever run — the `iosApp/` Xcode project
+  and the first real iOS compile/link belong to Plan 09.
+- **Desktop is a CI smoke target, not a product** — see the resolved question below.
+- **Scoping (07d risk #5) closed.** `provideFeatureEntries` / `provideViewModelFactory` are now
+  `@AppScope`; they were rebuilt on every recomposition of `Navigation()` and of every screen.
+  This is *parity* with `di_dagger`, where both live on the app-lifetime `AppComponent`. The kmp
+  graph collapses Dagger's `@FeatureScope` layer into the single `@AppScope` component, which is
+  effective parity because `di_dagger`'s `AppComponent`/`DomainComponent` are themselves constructed
+  exactly once inside `AppComponent.init()`. Per-nav-entry ViewModel lifetime is supplied by
+  `NavBackStackEntry`'s `ViewModelStore` via `rememberFeatureViewModel`, **not** by DI, so scoping
+  the factory cannot leak a ViewModel across destinations (verified statically and by navigating
+  between two detail entries at runtime).
+- **CI now gates the kmp stack too** (`.github/workflows/continuous-integration.yml`, `kmp-stack`
+  job). The pre-existing metadata gate ran without `-Pstack`, i.e. with `di_kotlininject` and
+  `remote_ktorfit` outside the build graph entirely — which is why a Kotlin/Native `Dispatchers.IO`
+  break sat latent from Plan 07d until Plan 08 found it.
+- Resolves [TECH-DEBT #9](../TECH-DEBT.md) (bundled-driver upgrade-install over a framework-driver
+  build is non-destructive, QA'd on both stacks). Adds one new debt item: `remote_ktorfit`'s
+  `fetchMultiple*` decodes a list where the API returns a bare object for a single id.
+
+## Resolved questions
+
+- **Does Desktop ship as a product, or stay a CI smoke target? — CI smoke target (Plan 08).**
+  Desktop is kept because it is the cheapest end-to-end *runtime* check of the KMP stack on a
+  non-Apple CI host, and running it immediately paid for itself: it caught two defects no compile
+  gate could see — a missing `kotlinx-coroutines-swing` artifact (no Main dispatcher → hard crash at
+  startup) and a Coil `coil-network-okhttp` fetcher that was wired in `androidMain` only, so every
+  image on desktop was blank. It is explicitly **not** productised: no packaging or installer, no
+  menu bar, no window-state persistence, no deep-link handling, and no layout tuning for wide
+  windows. Treat desktop regressions as build-health signals, not user-facing bugs.
+
 ## Open questions
 
 - CMP parity for `material3-adaptive` + `navigation-suite-scaffold` (used by
   `RnmNavigationSuiteScaffold`) on iOS — verify early; may need a custom scaffold on iOS.
-- Whether Desktop ships as a product or stays a CI smoke target only.
+  *(Partially answered by Plan 08: the adaptive scaffold works on **desktop**, correctly rendering
+  the navigation rail for an expanded window class with no crash. iOS remains unverified.)*
 - ViewModel-factory ownership after centralisation (one root `ViewModelFactory` vs. per-feature) —
   see checklist `core_ui` row.
 - **Re-decentralising DI wiring into the feature modules (restore the ADR [005](005-navigation.md)

@@ -46,9 +46,17 @@ The one remaining debt in this item:
 
 **Note:** the often-cited "Ktorfit needs KSP2" was **not** the driver of the KSP2 upgrade — Ktorfit 2.4.0–2.5.1 ran on the prior KSP1/Kotlin-2.1.10 toolchain (see [`kmp/convention-plugins.md` §1](kmp/convention-plugins.md)); plain Ktor is chosen on its own merits regardless. Related: [007](decisions/007-kmp-migration.md), [001](decisions/001-build-system.md).
 
-### 9. Android now opens the existing `rnm_database` file with the bundled SQLite driver
+### 9. Android now opens the existing `rnm_database` file with the bundled SQLite driver — RESOLVED
 
-Plan 05 switched the Android build from Room's framework SQLite driver to `BundledSQLiteDriver` (same driver used on desktop/iOS). The on-disk DB schema is identical (v3), and `fallbackToDestructiveMigration` guards against version drift, so the risk is low — but non-zero: if the bundled driver's newer SQLite processes the existing v3 WAL/file differently it could silently wipe cached data on upgrade-install.
+**RESOLVED (Plan 08 Task 6, 2026-07-22):** the upgrade-install is non-destructive, verified end-to-end by manual QA on an API 36 x86_64 emulator.
+
+Method: built the last pre-Plan-05 **framework-driver** debug APK from `fa0df55^` (= `dc31754`, still on `scripts.room-convention` with a plain `databaseBuilder(context, …)` and no `setDriver`), installed it, and populated the Room cache online — **80 characters / 51 episodes / 100 locations / 1266 episode-character + 722 location-character relations**, `user_version = 3`, Room `identity_hash 39c700ed…`. Then `adb install -r` of the current bundled-driver **kmp** APK **without uninstalling**, and launched with the network hard-disabled.
+
+Result: every row count identical, same `user_version` and same `identity_hash`, and the materialised `rnm_database` hashed **byte-identically** before vs after (`032f0a78…`); the main DB file and its `-wal` kept identical size *and* mtime — the bundled SQLite opened the existing v3 WAL in place without rewriting or checkpointing it. The only new artifact is a zero-byte `rnm_database.lck`. Fully **offline**, all cached content rendered from Room with the app's "Offline mode" banner. logcat (buffer cleared immediately before the install) had **zero** Room/migration/destructive-fallback/corruption entries, and `libsqliteJni.so` loaded — positive confirmation the bundled driver really was in use, so the test exercised the intended path. Since Room never enters a migration path at all, `fallbackToDestructiveMigration` stays a latent safety net rather than an active behaviour. The same A/B onto the current **legacy** stack gave an identical result, so the outcome is stack-independent.
+
+**Residual risk (a risk note, not open debt):** validated on a single emulator image (API 36 x86_64) against a DB written by that same framework-driver build — *not* a real shipped-release DB, *not* arm64 hardware, and never with the DB in a hot-journal / mid-write state. Because the schema and WAL format are identical either way and `fallbackToDestructiveMigration(true)` still guards version drift, the worst realistic outcome remains a re-fetchable cache rebuild; this app persists only network-derived cache, never user-authored data.
+
+*Original entry:* Plan 05 switched the Android build from Room's framework SQLite driver to `BundledSQLiteDriver` (same driver used on desktop/iOS). The on-disk DB schema is identical (v3), and `fallbackToDestructiveMigration` guards against version drift, so the risk is low — but non-zero: if the bundled driver's newer SQLite processes the existing v3 WAL/file differently it could silently wipe cached data on upgrade-install.
 **Why unresolved:** the switch is required for the KMP Room API (`setDriver` + `setQueryCoroutineContext` are mandatory with `BundledSQLiteDriver`); reverting to the framework driver on Android would mean a separate Android-only build path, which defeats the KMP goal. **Action (Plan 08 / QA):** manual QA upgrade-install over a prior framework-driver build (App Store or local APK) to confirm no destructive wipe or data-loss. **Resolved when:** Plan 08 (Android entry-point integration) validates the upgrade path. Related: [007](decisions/007-kmp-migration.md).
 
 ### 8. `Throwable.printStackTrace()` in `commonMain` blocks the iOS target — RESOLVED
@@ -73,4 +81,21 @@ Plan 06a stated that `design_system` would have no `androidMain` shim (unlike th
 `org.jetbrains.compose.material3:material3-adaptive-navigation-suite` has no stable release for CMP 1.10.x/1.11.x; pinned to `1.11.0-alpha07` (decoupled from the `composeMultiplatform` version ref) as of the CMP-1.11 bump (2026-06-28). Used by `RnmNavigationSuiteScaffold` (bottom nav).
 **Why unresolved:** JetBrains has not published a stable build for this generation. **Recheck:** when JetBrains stabilizes it, or if a future navigation plan replaces the adaptive scaffold.
 
-**Watch (non-blocking):** CMP 1.11.1 emits KLIB `unique_name` duplicate warnings (androidx vs org.jetbrains.androidx lifecycle/savedstate) — warnings only, build green; verify no runtime issue during QA.
+**Plan 08 finding (2026-07-22):** the alpha **works on desktop**. `RnmNavigationSuiteScaffold` running in the desktop app correctly resolved an expanded window size class and rendered the navigation **rail** (not the bottom bar), with no crash and a sane layout; tab switching through the rail navigated normally. This answers the desktop half of [ADR 007](decisions/007-kmp-migration.md)'s "CMP parity for the adaptive scaffold" open question — **iOS is still unverified** (Plan 09/10). **Not resolved:** the pre-release pin itself is unchanged, which is what this item is about.
+
+**Watch (non-blocking):** CMP 1.11.1 emits KLIB `unique_name` duplicate warnings (`androidx.savedstate`/lifecycle vs `org.jetbrains.androidx.savedstate`/lifecycle) — warnings only, build green. Still emitted throughout Plan 08 (noted at Task 5), and the desktop app plus both Android APKs run fine with them present, so there is no observed runtime effect; they remain noise from the dual androidx/JetBrains artifact coordinates and should clear when the JetBrains ports converge on the upstream `unique_name`.
+
+### 13. `remote_ktorfit`'s `fetchMultiple*` mis-decodes a single-id response (kmp stack only)
+
+`RnmApiImpl.fetchMultipleCharacters` (`sources/base/remote_ktorfit/.../remote/RnmApiImpl.kt:53`) issues `GET /character/{a,b,c}` and unconditionally decodes `List<CharacterKtorResponse>`. The rickandmortyapi returns an **array** for two-or-more ids but a **bare object** for exactly one id, so the single-id case throws:
+
+```
+io.ktor.serialization.JsonConvertException: Illegal input: Field 'id' is required for type with
+serial name 'pl.mankevich.remotektorfit.remote.dto.CharacterKtorResponse', but it was missing at path: $
+```
+
+`fetchMultipleEpisodes` (line 56) has the identical shape and the same latent defect. Observed **once** at runtime on a detail screen during Plan 08 Task 6 (kmp stack, desktop); not reliably reproduced, because a detail screen only hits it when the related entity list has exactly one id — episode detail "Pilot" (many characters) and the character-detail screens all loaded fine.
+
+This is a **legacy-vs-kmp parity gap**: it was never seen on the legacy Retrofit stack, and Task 4's Retrofit↔Ktor A/B did not happen to exercise a one-related-id screen on either stack. Note the legacy `RnmApi.fetchMultipleCharacters` declares the same `List<…>` return type, so "the Retrofit path is immune" is *plausible but unverified* — confirm it before treating this as kmp-only in a fix.
+
+**Why unresolved:** found late in Plan 08 and squarely outside the composeApp scope (it lives in `remote_ktorfit`/`data`, neither of which Plan 08 touched); the kmp stack is not the default, so it ships to nobody today. **To fix:** in `CharacterApiImpl`/`EpisodeApiImpl` (or `RnmApiImpl`), branch on `ids.size == 1` and delegate to `fetchSingleCharacter`/`fetchSingleEpisode`, wrapping the result in `listOf(...)` — or decode to `JsonElement` and handle `JsonArray` vs `JsonObject`. Either way add a decoding test covering both response shapes, and re-run the same check against `remote_retrofit`. Related: [007](decisions/007-kmp-migration.md).

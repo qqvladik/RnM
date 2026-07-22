@@ -87,17 +87,23 @@ Same shape for all six (`characters_list`, `character_detail`, `episodes_list`, 
 
 ## app/ → composeApp (+ entry points)
 
-| Concern | Source set | Work |
-|---|---|---|
-| Root `App()` composable | `commonMain` | Lift `RnmTheme { Surface { CompositionLocalProvider(LocalDependenciesProvider …) { Navigation() } } }` out of `MainActivity` into a shared `App(dependenciesProvider)`. |
-| `Navigation.kt` (3 nested NavHosts), `TopLevelDestination`, `MainRoute` | `commonMain` | Port to CMP Navigation; `composable(KClass)`, `toRoute<>()`, type-safe routes carry over. |
-| `MainActivity` | `androidMain` | Keep `installSplashScreen`, `enableEdgeToEdge`, `setContent { App(...) }`; deep-link `Intent`/`Uri` → `navController.navigate(uri)`. |
-| iOS entry | `iosMain` + `iosApp/` | `fun MainViewController() = ComposeUIViewController { App(...) }`; deep links via SwiftUI `onOpenURL`. New Xcode project. |
-| Desktop entry | `desktopMain` | `application { Window { App(...) } }`. |
-| `AppComponent.init(context)` | per stack | Becomes the platform DI bootstrap from the active `di_*` module; Android passes `Context`, iOS/Desktop pass `PlatformProvider` (db path, engine). |
-| Deep-link `Uri` parsing, `NavHostControllerExt` | `expect`/`actual` | Android `Uri`/`Intent`; iOS/Desktop URL strings. |
-| Launcher icons, `themes.xml`, `colors.xml`, splash | `androidMain` | Stay Android resources. iOS/Desktop get their own app icons / launch screens. |
-| App `strings.xml` | `commonMain/composeResources` | If shared; else per-platform. |
+**✅ Done — Plan 08 (2026-07-22).** The Gradle module keeps the flat name `app`; "composeApp" is the
+shape, not a rename. Both stacks build an Android APK (A/B'd for behavioural parity) and `-Pstack=kmp`
+also runs on Desktop. `-Pstack=legacy` remains the **default**. iOS entry source is **written but
+never compiled or linked** — Plan 09 owns `iosApp/` and the first `linkDebugFrameworkIos*`.
+Per-row status in the last column.
+
+| Concern | Source set | Work | Status |
+|---|---|---|---|
+| Root `App()` composable | `commonMain` | Lift `RnmTheme { Surface { CompositionLocalProvider(LocalDependenciesProvider …) { Navigation() } } }` out of `MainActivity` into a shared `App(dependenciesProvider)`. | ✅ |
+| `Navigation.kt` (3 nested NavHosts), `TopLevelDestination`, `MainRoute` | `commonMain` | Port to CMP Navigation; `composable(KClass)`, `toRoute<>()`, type-safe routes carry over. | ✅ |
+| `MainActivity` | `androidMain` | Keep `installSplashScreen`, `enableEdgeToEdge`, `setContent { App(...) }`; deep-link `Intent`/`Uri` → `navController.navigate(uri)`. | ✅ |
+| iOS entry | `iosMain` + `iosApp/` | `fun MainViewController() = ComposeUIViewController { App(...) }`; deep links via SwiftUI `onOpenURL`. New Xcode project. | ⚠️ source written in `iosMain` (+ `iosAppMain` for the KSP-generated `create`); **not compiled** on any host. `iosApp/` Xcode project → Plan 09. |
+| Desktop entry | `desktopMain` | `application { Window { App(...) } }`. | ✅ runs; kept as a **CI smoke target, not a product** — see [007](../decisions/007-kmp-migration.md) resolved questions. |
+| `AppComponent.init(context)` | per stack | Becomes the platform DI bootstrap from the active `di_*` module; Android passes `Context`, iOS/Desktop pass `PlatformProvider` (db path, engine). | ✅ stack-selected bootstrap seam (`androidLegacyMain` / `androidKmpMain`); desktop + iOS build `RnmKmpComponent` directly. |
+| Deep-link `Uri` parsing, `NavHostControllerExt` | `expect`/`actual` | Android `Uri`/`Intent`; iOS/Desktop URL strings. | ✅ on Android. Desktop/iOS have **no** URL-scheme handling yet. |
+| Launcher icons, `themes.xml`, `colors.xml`, splash | `androidMain` | Stay Android resources. iOS/Desktop get their own app icons / launch screens. | ✅ Android only; desktop uses the default window chrome. |
+| App `strings.xml` | `commonMain/composeResources` | If shared; else per-platform. | ✅ |
 
 ---
 
