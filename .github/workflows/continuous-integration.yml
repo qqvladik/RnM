@@ -49,6 +49,13 @@ jobs:
       - name: Run tests
         run: ./gradlew app:test
 
+      # app:test/app:build only run the app module's own tests — a dependency's `test` task is
+      # never pulled in. remote_retrofit's suite decodes both API response shapes through the real
+      # Retrofit + Gson converter chain and asserts the request path, so it must be named
+      # explicitly or TECH-DEBT #13 could silently regress on the shipping stack.
+      - name: Run legacy network decoding tests
+        run: ./gradlew :remote_retrofit:testDebugUnitTest
+
       # Create APK
 
       - name: Assemble APK release
@@ -106,6 +113,11 @@ jobs:
       # see the legacy withTransaction/driver crash that compiled cleanly (fixed 760a406).
       - name: Run kmp DI graph + database tests (desktop JVM)
         run: ./gradlew :di_kotlininject:desktopTest -Pstack=kmp
+
+      # The kmp counterpart of the legacy network decoding gate: same array-vs-bare-object
+      # contract, exercised through ktor MockEngine + kotlinx.serialization (TECH-DEBT #13).
+      - name: Run kmp network decoding tests (desktop JVM)
+        run: ./gradlew :remote_ktorfit:desktopTest -Pstack=kmp
 
       # Android leaf of the kmp stack: proves the kotlin-inject graph, Ktor engine and the
       # shared composeApp actually link into an APK.

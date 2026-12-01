@@ -20,8 +20,11 @@ class CharacterApiImpl
     override suspend fun fetchCharacterById(id: Int): CharacterResponse =
         rnmApi.fetchSingleCharacter(id).mapToResponse()
 
+    // The API returns a JSON array for two-or-more ids but a bare object for exactly one, so the
+    // single-id case must go through the single-entity endpoint or decoding fails (TECH-DEBT #13).
     override suspend fun fetchCharactersByIds(ids: List<Int>): List<CharacterResponse> =
-        rnmApi.fetchMultipleCharacters(ids).map { it.mapToResponse() }
+        if (ids.size == 1) listOf(rnmApi.fetchSingleCharacter(ids.single()).mapToResponse())
+        else rnmApi.fetchMultipleCharacters(ids.joinToString(",")).map { it.mapToResponse() }
 
     override suspend fun fetchCharactersList(
         page: Int,

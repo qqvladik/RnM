@@ -15,4 +15,8 @@ dependencies {
 
     api(project(":remote_api"))
     implementation(project(":core"))
+
+    testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

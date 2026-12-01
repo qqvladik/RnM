@@ -40,11 +40,13 @@ interface RnmApi {
         @Query("episode") episode: String = ""
     ): EpisodesListRetrofitResponse
 
+    // `ids` is a pre-joined "1,2,3" string, not a List: Retrofit has no @Path converter for
+    // collections and falls back to List.toString(), which would request `/character/[1, 2, 3]`.
     @GET("$CHARACTER_RELATIVE_PATH/{ids}")
-    suspend fun fetchMultipleCharacters(@Path("ids") ids: List<Int>): List<CharacterRetrofitResponse>
+    suspend fun fetchMultipleCharacters(@Path("ids") ids: String): List<CharacterRetrofitResponse>
 
     @GET("$EPISODE_RELATIVE_PATH/{ids}")
-    suspend fun fetchMultipleEpisodes(@Path("ids") ids: List<Int>): List<EpisodeRetrofitResponse>
+    suspend fun fetchMultipleEpisodes(@Path("ids") ids: String): List<EpisodeRetrofitResponse>
 
     @GET("$LOCATION_RELATIVE_PATH/{id}")
     suspend fun fetchSingleLocation(@Path("id") id: Int): LocationRetrofitResponse

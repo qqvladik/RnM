@@ -35,6 +35,41 @@ class CharacterApiImplTest {
         return CharacterApiImpl(RnmApiImpl(client))
     }
 
+    // The R&M API returns an array for two-or-more ids but a *bare object* for exactly one id.
+    // This engine reproduces that contract so the single-id path is exercised honestly (TECH-DEBT #13).
+    private fun idAwareCharacterApi(): CharacterApiImpl {
+        val engine = MockEngine { request ->
+            val ids = request.url.segments.last()
+            val body = if (ids.contains(",")) {
+                "[" + ids.split(",").joinToString(",") { characterJson(it.toInt()) } + "]"
+            } else {
+                characterJson(ids.toInt())
+            }
+            respond(
+                content = body,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+            )
+        }
+        val client = HttpClient(engine) {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true; isLenient = true })
+            }
+        }
+        return CharacterApiImpl(RnmApiImpl(client))
+    }
+
+    private fun characterJson(id: Int) = """
+        {
+          "id": $id, "name": "Character $id", "status": "Alive", "species": "Human",
+          "type": "", "gender": "Male",
+          "origin": { "name": "Earth", "url": "https://rickandmortyapi.com/api/location/1" },
+          "location": { "name": "Earth", "url": "https://rickandmortyapi.com/api/location/20" },
+          "image": "img.jpeg",
+          "episode": [ "https://rickandmortyapi.com/api/episode/1" ]
+        }
+    """.trimIndent()
+
     @Test
     fun fetchCharactersList_parses_results_and_maps_urls_to_ids() = runTest {
         val json = """
@@ -68,6 +103,22 @@ class CharacterApiImplTest {
         assertEquals(1, rick.origin.id)              // location url -> id
         assertEquals(20, rick.location.id)
         assertEquals(listOf(1, 2), rick.episodeIds)  // episode urls -> ids
+    }
+
+    @Test
+    fun fetchCharactersByIds_decodes_bare_object_for_a_single_id() = runTest {
+        val result = idAwareCharacterApi().fetchCharactersByIds(listOf(7))
+
+        assertEquals(1, result.size)
+        assertEquals(7, result.first().id)
+        assertEquals("Character 7", result.first().name)
+    }
+
+    @Test
+    fun fetchCharactersByIds_decodes_array_for_multiple_ids() = runTest {
+        val result = idAwareCharacterApi().fetchCharactersByIds(listOf(7, 8))
+
+        assertEquals(listOf(7, 8), result.map { it.id })
     }
 
     @Test
