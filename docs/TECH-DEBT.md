@@ -6,7 +6,7 @@ Suboptimal choices that are **known and intentional (for now)**, with the reason
 
 ### 1. Release build has `isMinifyEnabled = false`
 
-`build-logic/.../application-convention.gradle.kts` ships release with minification **off** (`// TODO true`) and uses the debug signing config (`fe2405d`).
+`build-logic/.../kmp-application-convention.gradle.kts` ships release with minification **off** (`// TODO true`) and uses the debug signing config (`fe2405d`; the setting was carried over verbatim from `application-convention`, which Plan 08 replaced and which has since been deleted).
 **Why unresolved:** enabling R8/minify surfaced build problems that weren't worth fixing while the app is pre-1.0; turned off as a stopgap. **To fix:** re-enable, add proper ProGuard/R8 keep rules (Dagger, Room, Retrofit/Gson DTOs, kotlinx-serialization, Navigation routes), and a real signing config. Related: [001](decisions/001-build-system.md).
 
 ### 2. MVI state can't be `@Immutable` because of Paging
@@ -85,9 +85,19 @@ Plan 06a stated that `design_system` would have no `androidMain` shim (unlike th
 
 **Watch (non-blocking):** CMP 1.11.1 emits KLIB `unique_name` duplicate warnings (`androidx.savedstate`/lifecycle vs `org.jetbrains.androidx.savedstate`/lifecycle) — warnings only, build green. Still emitted throughout Plan 08 (noted at Task 5), and the desktop app plus both Android APKs run fine with them present, so there is no observed runtime effect; they remain noise from the dual androidx/JetBrains artifact coordinates and should clear when the JetBrains ports converge on the upstream `unique_name`.
 
-### 13. `fetchMultiple*` mis-decodes a single-id response (both stacks)
+### 13. `fetchMultiple*` mis-decodes a single-id response (both stacks) — RESOLVED
 
-`RnmApiImpl.fetchMultipleCharacters` (`sources/base/remote_ktorfit/.../remote/RnmApiImpl.kt:53`) issues `GET /character/{a,b,c}` and unconditionally decodes `List<CharacterKtorResponse>`. The rickandmortyapi returns an **array** for two-or-more ids but a **bare object** for exactly one id, so the single-id case throws:
+**RESOLVED (2026-07-25).** Fixed test-first on both stacks. `CharacterApiImpl.fetchCharactersByIds` and `EpisodeApiImpl.fetchEpisodesByIds` now branch on `ids.size == 1` and delegate to `fetchSingleCharacter`/`fetchSingleEpisode`, wrapping the result in `listOf(...)`; the multi-id path is unchanged. The branch lives in the `*ApiImpl` layer on **both** `remote_ktorfit` and `remote_retrofit` so the two stacks stay structurally identical.
+
+Covered by new decoding tests that reproduce the real API's array-vs-bare-object contract per request:
+- `remote_ktorfit/src/commonTest/.../api/{Character,Episode}ApiImplTest.kt` — ktor `MockEngine`, run by `:remote_ktorfit:desktopTest`.
+- `remote_retrofit/src/test/.../api/{Character,Episode}ApiImplTest.kt` — `MockWebServer` behind a real Retrofit built with the **same converter chain as `RetrofitModule`** (Scalars then Gson), run by `:remote_retrofit:testDebugUnitTest`. This is the module's first test source set; it added `junit` + `okhttp-mockwebserver` + `kotlinx-coroutines-test` to the catalog.
+
+Both tests were confirmed RED first, failing with exactly the two decoder errors quoted below.
+
+**Second defect found while fixing this — the legacy multi-id URL was malformed too.** Retrofit has no `@Path` converter for collections, so `@Path("ids") ids: List<Int>` fell back to `List.toString()`: `fetchCharactersByIds(listOf(7, 8))` requested **`/character/[7, 8]`**, not `/character/7,8` (proven by asserting the `MockWebServer` recorded path). That broke *every* legacy `fetchCharactersByIds`/`fetchEpisodesByIds` call, not only the single-id case — the original write-up below missed it because it reasoned about the return type alone and never exercised the request. `RnmApi.fetchMultiple*` now takes a pre-joined `ids: String` and the callers pass `ids.joinToString(",")`. The ktor stack was never affected: `RnmApiImpl` already built the path with `joinToString(",")` by hand.
+
+*Original entry:* `RnmApiImpl.fetchMultipleCharacters` (`sources/base/remote_ktorfit/.../remote/RnmApiImpl.kt:53`) issues `GET /character/{a,b,c}` and unconditionally decodes `List<CharacterKtorResponse>`. The rickandmortyapi returns an **array** for two-or-more ids but a **bare object** for exactly one id, so the single-id case throws:
 
 ```
 io.ktor.serialization.JsonConvertException: Illegal input: Field 'id' is required for type with

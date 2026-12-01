@@ -52,11 +52,13 @@ sources/
 ## Convention Plugins (build-logic)
 
 Apply to module `build.gradle.kts` files via:
-- `scripts.android-module-convention` — library module defaults (compileSdk 35, minSdk 21, JVM 21)
-- `scripts.application-convention` — app module; auto-adds all non-api base modules as deps
-- `scripts.compose-ui-convention` — adds Compose compiler + runtime deps
+- `scripts.android-module-convention` — Android library defaults (compileSdk 35, JVM 21); legacy-only modules
 - `scripts.dagger-convention` — adds Dagger 2 + KSP processing
-- `scripts.room-convention` — adds Room + KSP schema export
+- `scripts.kmp-module-convention` — KMP library defaults (android + desktop + iOS targets, JVM 21)
+- `scripts.kmp-compose-convention` — Compose Multiplatform compiler + runtime deps
+- `scripts.kmp-application-convention` — the `app` composeApp; auto-adds all non-api base modules as deps
+- `scripts.room-kmp-convention` — Room KMP + per-target KSP + schema export
+- `scripts.kotlininject-convention` — kotlin-inject + per-target KSP
 
 ## MVI Architecture
 

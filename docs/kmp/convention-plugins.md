@@ -359,9 +359,13 @@ as the default.
 
 ## 10. What stays untouched (legacy stack)
 
-- `android-convention`, `android-module-convention`, `application-convention` (Android app),
-  `dagger-convention`, `room-convention` — **unchanged**, still used by `stack=legacy` modules
-  (`remote_retrofit`, `di_dagger`, and the Android app target).
+- `android-convention`, `android-module-convention`, `dagger-convention` — **unchanged**, still used
+  by the `stack=legacy` modules `remote_retrofit` and `di_dagger`.
+- `application-convention`, `compose-ui-convention`, `room-convention` — **deleted (2026-07-25)**.
+  This section originally predicted they would survive as legacy-stack plugins. They did not: Plan 08
+  made `app` a composeApp under `kmp-application-convention` (which is stack-agnostic and serves
+  `-Pstack=legacy` too), and Plans 05–07c moved the last Compose/Room consumers onto
+  `kmp-compose-convention` / `room-kmp-convention`. All three ended with zero consumers and were removed.
 - `secrets-gradle-plugin` — Android-only; the new stack reads config via **BuildKonfig**
   (`com.codingfeline.buildkonfig`) so the base URL is available in `commonMain`.
 - The `Project.libs` catalog-accessor hack ([TECH-DEBT #4](../TECH-DEBT.md)) is reused as-is by the
